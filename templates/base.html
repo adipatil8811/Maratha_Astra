@@ -1,21 +1,32 @@
 <!DOCTYPE html>
 <html lang="{{ current_lang }}">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- GOOGLE SEARCH CONSOLE VERIFICATION -->
+  <meta name="google-site-verification" content="PASTE_YOUR_GOOGLE_VERIFICATION_CODE_HERE">
+
+  <!-- CSRF SECURITY -->
   <meta name="csrf-token" content="{{ csrf_token() }}">
+
+  <!-- SEO METADATA -->
   <title>{% block title %}{{ t('brand.title') }} | {{ t('brand.subtitle') }}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ t('home.lead') }}{% endblock %}">
   <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
   <meta name="theme-color" content="#0a0907">
+
+  <!-- CANONICAL URL -->
   <link rel="canonical" href="{% block canonical_url %}{{ canonical_origin }}{{ request.path }}{% endblock %}">
 
-  <!-- Icons & Branding -->
+  <!-- ICONS & BRANDING -->
   <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/branding/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="32x32"
+    href="{{ url_for('static', filename='images/branding/favicon-32x32.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/branding/apple-touch-icon.png') }}">
 
-  <!-- Open Graph / Social Sharing -->
+  <!-- OPEN GRAPH / SOCIAL SHARING -->
   <meta property="og:site_name" content="{{ t('brand.title') }}">
   <meta property="og:locale" content="{{ 'mr_IN' if current_lang == 'mr' else 'en_IN' }}">
   <meta property="og:locale:alternate" content="{{ 'en_IN' if current_lang == 'mr' else 'mr_IN' }}">
@@ -23,105 +34,172 @@
   <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{{ self.meta_description() }}{% endblock %}">
   <meta property="og:url" content="{{ self.canonical_url() }}">
-  <meta property="og:image" content="{% block og_image %}{{ canonical_origin }}{{ url_for('static', filename='images/branding/og-maratha-astra.jpg') }}{% endblock %}">
+  <meta property="og:image"
+    content="{% block og_image %}{{ canonical_origin }}{{ url_for('static', filename='images/branding/og-maratha-astra.jpg') }}{% endblock %}">
+
   {% if canonical_origin.startswith('https://') %}
   <meta property="og:image:secure_url" content="{{ self.og_image() }}">
   {% endif %}
+
   {% block og_image_meta %}
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   {% endblock %}
-  <meta property="og:image:alt" content="{% block og_image_alt %}{{ t('brand.title') }} — {{ t('brand.subtitle') }}{% endblock %}">
+
+  <meta property="og:image:alt"
+    content="{% block og_image_alt %}{{ t('brand.title') }} — {{ t('brand.subtitle') }}{% endblock %}">
+
+  <!-- TWITTER CARDS -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ self.og_title() }}">
   <meta name="twitter:description" content="{{ self.og_description() }}">
   <meta name="twitter:image" content="{{ self.og_image() }}">
   <meta name="twitter:image:alt" content="{{ self.og_image_alt() }}">
 
+  <!-- FONTS -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- MUSEUM STYLESHEETS -->
   <link rel="stylesheet" href="{{ url_for('static', filename='css/museum.css', v=asset_version) }}">
+
   {% if request.blueprint != 'admin' %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/depth3d.css', v=asset_version) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/heritage.css', v=asset_version) }}">
   {% endif %}
+
+  <!-- STRUCTURED DATA -->
   {% block structured_data %}{% endblock %}
+
+  <!-- ADDITIONAL PAGE METADATA -->
   {% block extra_head %}{% endblock %}
+
 </head>
+
 <body class="{% if request.endpoint %}page-{{ request.endpoint|replace('.', '-') }}{% endif %}">
+
+  <!-- ACCESSIBILITY -->
   <a class="skip-link" href="#main-content">{{ t('a11y.skip_to_content') }}</a>
+
+  <!-- MAIN NAVIGATION -->
   <nav class="site-nav" aria-label="{{ t('a11y.primary_nav') }}">
     <div class="container nav-inner">
+
       <a class="brand-mark" href="{{ url_for('public.home') }}">
-        <img class="brand-crest-img" src="{{ url_for('static', filename='images/branding/brand-crest.png') }}" alt="" width="38" height="38">
+        <img class="brand-crest-img" src="{{ url_for('static', filename='images/branding/brand-crest.png') }}" alt=""
+          width="38" height="38">
+
         <span class="brand-text">
           <strong>{{ t('brand.title') }}</strong>
           <span>{{ t('brand.subtitle') }}</span>
         </span>
       </a>
 
-      <button
-        id="primary-nav-toggle"
-        class="nav-toggle"
-        type="button"
-        data-nav-toggle
-        aria-expanded="false"
-        aria-controls="primary-nav-links"
-        aria-label="{{ t('a11y.toggle_menu') }}"
-      >&#9776;</button>
+      <button id="primary-nav-toggle" class="nav-toggle" type="button" data-nav-toggle aria-expanded="false"
+        aria-controls="primary-nav-links" aria-label="{{ t('a11y.toggle_menu') }}">&#9776;</button>
 
       <ul id="primary-nav-links" class="nav-links" data-nav-links>
+
         <li>
-          <a href="{{ url_for('public.home') }}" class="{% if request.endpoint == 'public.home' %}active{% endif %}" {% if request.endpoint == 'public.home' %}aria-current="page"{% endif %}>{{ t('nav.home') }}</a>
+          <a href="{{ url_for('public.home') }}" class="{% if request.endpoint == 'public.home' %}active{% endif %}" {%
+            if request.endpoint=='public.home' %}aria-current="page" {% endif %}>
+            {{ t('nav.home') }}
+          </a>
         </li>
+
         <li class="nav-item-dropdown">
           <div class="nav-dropdown-trigger-wrap">
-            <a href="{{ url_for('public.models_exhibition') }}" class="nav-cta {% if request.endpoint in ['public.models_exhibition', 'public.artifacts_index', 'public.artifact_detail'] %}active{% endif %}" {% if request.endpoint == 'public.models_exhibition' %}aria-current="page"{% endif %}>
+
+            <a href="{{ url_for('public.models_exhibition') }}"
+              class="nav-cta {% if request.endpoint in ['public.models_exhibition', 'public.artifacts_index', 'public.artifact_detail'] %}active{% endif %}"
+              {% if request.endpoint=='public.models_exhibition' %}aria-current="page" {% endif %}>
               {{ t('nav.weapons_3d') }}
             </a>
-            <button type="button" class="nav-submenu-btn" data-submenu-toggle aria-expanded="false" aria-label="{{ t('a11y.toggle_weapons_sub') }}">&#9662;</button>
+
+            <button type="button" class="nav-submenu-btn" data-submenu-toggle aria-expanded="false"
+              aria-label="{{ t('a11y.toggle_weapons_sub') }}">&#9662;</button>
+
           </div>
+
           <ul class="nav-dropdown-menu">
-            <li><a href="{{ url_for('public.models_exhibition') }}">{{ t('nav.weapons_exhibition') }}</a></li>
-            <li><a href="{{ url_for('public.artifacts_index') }}">{{ t('nav.artifact_catalogue') }}</a></li>
+            <li>
+              <a href="{{ url_for('public.models_exhibition') }}">
+                {{ t('nav.weapons_exhibition') }}
+              </a>
+            </li>
+
+            <li>
+              <a href="{{ url_for('public.artifacts_index') }}">
+                {{ t('nav.artifact_catalogue') }}
+              </a>
+            </li>
           </ul>
         </li>
+
         <li>
-          <a href="{{ url_for('public.warriors_index') }}" class="{% if request.endpoint in ['public.warriors_index', 'public.warrior_detail'] %}active{% endif %}" {% if request.endpoint == 'public.warriors_index' %}aria-current="page"{% endif %}>{{ t('nav.warriors') }}</a>
+          <a href="{{ url_for('public.warriors_index') }}"
+            class="{% if request.endpoint in ['public.warriors_index', 'public.warrior_detail'] %}active{% endif %}" {%
+            if request.endpoint=='public.warriors_index' %}aria-current="page" {% endif %}>
+            {{ t('nav.warriors') }}
+          </a>
         </li>
+
         <li>
-          <a href="{{ url_for('public.battles_index') }}" class="{% if request.endpoint in ['public.battles_index', 'public.battle_detail'] %}active{% endif %}" {% if request.endpoint == 'public.battles_index' %}aria-current="page"{% endif %}>{{ t('nav.battles') }}</a>
+          <a href="{{ url_for('public.battles_index') }}"
+            class="{% if request.endpoint in ['public.battles_index', 'public.battle_detail'] %}active{% endif %}" {% if
+            request.endpoint=='public.battles_index' %}aria-current="page" {% endif %}>
+            {{ t('nav.battles') }}
+          </a>
         </li>
+
         <li>
-          <a href="{{ url_for('public.forts_index') }}" class="{% if request.endpoint in ['public.forts_index', 'public.fort_detail'] %}active{% endif %}" {% if request.endpoint == 'public.forts_index' %}aria-current="page"{% endif %}>{{ t('nav.forts') }}</a>
+          <a href="{{ url_for('public.forts_index') }}"
+            class="{% if request.endpoint in ['public.forts_index', 'public.fort_detail'] %}active{% endif %}" {% if
+            request.endpoint=='public.forts_index' %}aria-current="page" {% endif %}>
+            {{ t('nav.forts') }}
+          </a>
         </li>
+
         <li>
-          <a href="{{ url_for('public.naval_history') }}" class="{% if request.endpoint == 'public.naval_history' %}active{% endif %}" {% if request.endpoint == 'public.naval_history' %}aria-current="page"{% endif %}>{{ t('nav.aarmaar') }}</a>
+          <a href="{{ url_for('public.naval_history') }}"
+            class="{% if request.endpoint == 'public.naval_history' %}active{% endif %}" {% if
+            request.endpoint=='public.naval_history' %}aria-current="page" {% endif %}>
+            {{ t('nav.aarmaar') }}
+          </a>
         </li>
+
         <li>
-          <a href="{{ url_for('public.timeline_page') }}" class="{% if request.endpoint == 'public.timeline_page' %}active{% endif %}" {% if request.endpoint == 'public.timeline_page' %}aria-current="page"{% endif %}>{{ t('nav.timeline') }}</a>
+          <a href="{{ url_for('public.timeline_page') }}"
+            class="{% if request.endpoint == 'public.timeline_page' %}active{% endif %}" {% if
+            request.endpoint=='public.timeline_page' %}aria-current="page" {% endif %}>
+            {{ t('nav.timeline') }}
+          </a>
         </li>
+
+        <!-- LANGUAGE SWITCHER -->
         <li class="nav-lang-item">
           <div class="lang-toggle" role="group" aria-label="{{ t('lang.switch_label') }}">
-            <button
-              type="button"
-              class="lang-btn {% if current_lang == 'en' %}is-active{% endif %}"
-              data-lang-btn="en"
-              aria-pressed="{{ 'true' if current_lang == 'en' else 'false' }}"
-            >{{ t('lang.en') }}</button>
+
+            <button type="button" class="lang-btn {% if current_lang == 'en' %}is-active{% endif %}" data-lang-btn="en"
+              aria-pressed="{{ 'true' if current_lang == 'en' else 'false' }}">{{ t('lang.en') }}</button>
+
             <span class="lang-sep" aria-hidden="true">|</span>
-            <button
-              type="button"
-              class="lang-btn {% if current_lang == 'mr' %}is-active{% endif %}"
-              data-lang-btn="mr"
-              aria-pressed="{{ 'true' if current_lang == 'mr' else 'false' }}"
-            >{{ t('lang.mr') }}</button>
+
+            <button type="button" class="lang-btn {% if current_lang == 'mr' %}is-active{% endif %}" data-lang-btn="mr"
+              aria-pressed="{{ 'true' if current_lang == 'mr' else 'false' }}">{{ t('lang.mr') }}</button>
+
           </div>
         </li>
+
+        <!-- SEARCH -->
         <li>
-          <button type="button" class="nav-search-btn" data-open-search aria-label="{{ t('a11y.open_search') }}" title="{{ t('a11y.open_search') }}">
+          <button type="button" class="nav-search-btn" data-open-search aria-label="{{ t('a11y.open_search') }}"
+            title="{{ t('a11y.open_search') }}">
             <svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7"></circle>
               <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
@@ -129,37 +207,51 @@
             <span>{{ t('nav.search') }}</span>
           </button>
         </li>
+
+        <!-- ADMIN -->
         <li>
           {% if current_user.is_authenticated %}
-            <a href="{{ url_for('admin.dashboard') }}" class="{% if request.blueprint == 'admin' %}active{% endif %}">{{ t('nav.curator') }}</a>
+          <a href="{{ url_for('admin.dashboard') }}" class="{% if request.blueprint == 'admin' %}active{% endif %}">
+            {{ t('nav.curator') }}
+          </a>
           {% else %}
-            <a href="{{ url_for('admin.login') }}" class="{% if request.blueprint == 'admin' %}active{% endif %}">{{ t('nav.admin') }}</a>
+          <a href="{{ url_for('admin.login') }}" class="{% if request.blueprint == 'admin' %}active{% endif %}">
+            {{ t('nav.admin') }}
+          </a>
           {% endif %}
         </li>
+
       </ul>
     </div>
   </nav>
 
+  <!-- FLASH MESSAGES -->
   {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <div class="flash-stack" role="status" aria-live="polite">
-        {% for category, message in messages %}
-          <div class="flash flash-{{ category }}">{{ message }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
+  {% if messages %}
+  <div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% endwith %}
 
+  <!-- MAIN CONTENT -->
   <main id="main-content" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 
+  <!-- FOOTER -->
   <footer class="site-footer">
     <div class="container footer-inner">
+
       <div>
-        <strong style="color: var(--gold-primary); font-family: var(--font-display); letter-spacing: 0.1em;">{{ t('brand.title') }}</strong>
+        <strong style="color: var(--gold-primary); font-family: var(--font-display); letter-spacing: 0.1em;">
+          {{ t('brand.title') }}
+        </strong>
         <span> &middot; &copy; {{ current_year }} &middot; {{ t('footer.tagline') }}</span>
       </div>
+
       <div class="footer-links">
         <a href="{{ url_for('public.models_exhibition') }}">{{ t('footer.weapons') }}</a> &middot;
         <a href="{{ url_for('public.warriors_index') }}">{{ t('footer.warriors') }}</a> &middot;
@@ -171,80 +263,132 @@
         <a href="{{ url_for('public.timeline_page') }}">{{ t('footer.timeline') }}</a> &middot;
         <a href="{{ url_for('public.about_museum') }}">{{ t('footer.about') }}</a>
       </div>
+
     </div>
   </footer>
 
+  <!-- BACK TO TOP -->
   {% if request.blueprint != 'admin' %}
   <div class="read-progress" aria-hidden="true"></div>
-  <button type="button" class="to-top" aria-label="{{ t('common.back_to_top') }}" title="{{ t('common.back_to_top') }}">&#8593;</button>
+
+  <button type="button" class="to-top" aria-label="{{ t('common.back_to_top') }}"
+    title="{{ t('common.back_to_top') }}">&#8593;</button>
   {% endif %}
 
-  <!-- Archival Photography Modal -->
-  <div id="photo-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-photo-title" aria-hidden="true">
+  <!-- ARCHIVAL PHOTOGRAPHY MODAL -->
+  <div id="photo-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-photo-title"
+    aria-hidden="true">
     <div class="modal-card">
+
       <div class="modal-head">
-        <h3 id="modal-photo-title" style="margin: 0; font-size: 1.05rem;">{{ t('modal.photo_title') }}</h3>
-        <button type="button" class="btn-tool" data-close-modal aria-label="{{ t('a11y.close_photo_modal') }}">{{ t('modal.close') }} &#10005;</button>
+        <h3 id="modal-photo-title" style="margin: 0; font-size: 1.05rem;">
+          {{ t('modal.photo_title') }}
+        </h3>
+
+        <button type="button" class="btn-tool" data-close-modal aria-label="{{ t('a11y.close_photo_modal') }}">
+          {{ t('modal.close') }} &#10005;
+        </button>
       </div>
+
       <div class="modal-body">
         <img id="modal-photo-img" alt="">
         <p id="modal-photo-attribution" class="modal-caption"></p>
       </div>
+
     </div>
   </div>
 
-  <!-- Dedicated Individual Weapon 3D Viewer Modal -->
-  <div id="weapon-3d-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="weapon-3d-modal-title" aria-hidden="true">
+  <!-- DEDICATED INDIVIDUAL WEAPON 3D VIEWER MODAL -->
+  <div id="weapon-3d-modal" class="modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="weapon-3d-modal-title" aria-hidden="true">
     <div class="modal-card modal-card--viewer">
+
       <div class="modal-head weapon-3d-modal-head">
+
         <div>
           <span id="weapon-3d-modal-category" class="card-kicker" style="margin-bottom: 2px;"></span>
+
           <h3 id="weapon-3d-modal-title" style="margin: 0; font-size: 1.15rem; color: var(--gold-bright);"></h3>
+
           <p id="weapon-3d-modal-subtitle" class="weapon-3d-modal-subtitle" hidden></p>
         </div>
-        <button type="button" class="btn-secondary" data-close-weapon-3d aria-label="{{ t('a11y.close_weapon_3d_modal') }}">{{ t('viewer.back_to_catalogue') }}</button>
+
+        <button type="button" class="btn-secondary" data-close-weapon-3d
+          aria-label="{{ t('a11y.close_weapon_3d_modal') }}">
+          {{ t('viewer.back_to_catalogue') }}
+        </button>
+
       </div>
+
       <div class="modal-body weapon-3d-modal-body">
+
         <div id="weapon-3d-stage-host"></div>
+
         <div id="weapon-3d-meta" class="weapon-3d-modal-meta" hidden>
           <p id="weapon-3d-desc" class="weapon-3d-desc"></p>
           <div id="weapon-3d-specs" class="weapon-3d-specs"></div>
           <div id="weapon-3d-attr" class="attribution-line"></div>
         </div>
+
         <div class="weapon-3d-modal-footer">
-          <a id="weapon-3d-detail-link" href="#" class="btn-tool">{{ t('viewer.open_full_dossier') }}</a>
-          <button type="button" class="btn-tool" data-close-weapon-3d>{{ t('modal.close') }} &#10005;</button>
+          <a id="weapon-3d-detail-link" href="#" class="btn-tool">
+            {{ t('viewer.open_full_dossier') }}
+          </a>
+
+          <button type="button" class="btn-tool" data-close-weapon-3d>
+            {{ t('modal.close') }} &#10005;
+          </button>
         </div>
+
       </div>
     </div>
   </div>
 
-  <!-- Global Museum Search Modal -->
-  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="search-modal-title" aria-hidden="true">
+  <!-- GLOBAL MUSEUM SEARCH MODAL -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="search-modal-title"
+    aria-hidden="true">
     <div class="modal-card modal-card--search">
+
       <div class="modal-head">
-        <h3 id="search-modal-title" style="margin: 0; font-size: 1.05rem;">{{ t('search.modal_title') }}</h3>
-        <button type="button" class="btn-tool" data-close-search aria-label="{{ t('a11y.close_search_modal') }}">{{ t('modal.close') }} &#10005;</button>
+        <h3 id="search-modal-title" style="margin: 0; font-size: 1.05rem;">
+          {{ t('search.modal_title') }}
+        </h3>
+
+        <button type="button" class="btn-tool" data-close-search aria-label="{{ t('a11y.close_search_modal') }}">
+          {{ t('modal.close') }} &#10005;
+        </button>
       </div>
+
       <div class="modal-body" style="text-align: left;">
-        <label for="global-search-input" class="eyebrow" style="display: block; margin-bottom: 8px;">{{ t('search.label') }}</label>
-        <input
-          id="global-search-input"
-          type="search"
-          class="search-input search-modal-field"
-          placeholder="{{ t('search.placeholder') }}"
-        >
+
+        <label for="global-search-input" class="eyebrow" style="display: block; margin-bottom: 8px;">
+          {{ t('search.label') }}
+        </label>
+
+        <input id="global-search-input" type="search" class="search-input search-modal-field"
+          placeholder="{{ t('search.placeholder') }}">
+
         <div id="global-search-results" class="search-results-box" role="region" aria-live="polite"></div>
+
       </div>
     </div>
   </div>
 
+  <!-- INTERNATIONALIZATION -->
   <script type="application/json" id="ma-i18n-bundle">{{ js_i18n|tojson }}</script>
+
   <script type="module" src="{{ url_for('static', filename='js/i18n.js', v=asset_version) }}"></script>
+
+  <!-- EXHIBITION -->
   <script type="module" src="{{ url_for('static', filename='js/exhibition.js', v=asset_version) }}"></script>
+
+  <!-- 3D DEPTH EFFECTS -->
   {% if request.blueprint != 'admin' %}
   <script type="module" src="{{ url_for('static', filename='js/depth3d.js', v=asset_version) }}"></script>
   {% endif %}
+
   {% block extra_scripts %}{% endblock %}
+
 </body>
+
 </html>
