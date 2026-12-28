@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('admin.tab_security') }} | {{ t('admin.studio_title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+  <div class="container container-narrow">
+    {% set active_tab = 'security' %}
+    {% include "admin/_admin_nav.html" %}
+
+    <div class="form-card" style="max-width: 620px;">
+      <span class="eyebrow">{{ t('admin.sec_eyebrow') }}</span>
+      <h2 style="margin-bottom: 8px;">{{ t('admin.sec_title') }}</h2>
+      <p style="color: var(--ivory-soft); font-size: 0.92rem; margin-bottom: 22px;">
+        <strong style="color: var(--gold-bright);">{{ current_user.username }}</strong> ({{ current_user.display_name }}).
+        {{ t('admin.sec_hint') }}
+      </p>
+
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-field" style="margin-bottom: 16px;">
+          <label for="current_password">{{ t('admin.sec_current') }}</label>
+          <input id="current_password" name="current_password" type="password" required autocomplete="current-password">
+        </div>
+
+        <div class="form-field" style="margin-bottom: 16px;">
+          <label for="new_password">{{ t('admin.sec_new') }}</label>
+          <input id="new_password" name="new_password" type="password" required minlength="12" autocomplete="new-password">
+          <span class="form-hint">{{ t('admin.sec_hint') }}</span>
+        </div>
+
+        <div class="form-field" style="margin-bottom: 22px;">
+          <label for="confirm_password">{{ t('admin.sec_confirm') }}</label>
+          <input id="confirm_password" name="confirm_password" type="password" required minlength="12" autocomplete="new-password">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" data-loading-text="{{ t('admin.saving') }}">{{ t('admin.sec_update') }}</button>
+          <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary">{{ t('admin.sec_back') }}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

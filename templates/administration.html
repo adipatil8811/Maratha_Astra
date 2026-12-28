@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('admin_doc.title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}Explore important historical records, manuscripts, letters, administrative documents, and archival materials of the Maratha state.{% endblock %}
+
+{% block content %}
+  <header class="exhibition-header">
+    <div class="container">
+      <span class="eyebrow">{{ t('empire.heritage_label') }}</span>
+      <h1>{{ t('empire.heritage_card_title') }}</h1>
+      <p class="subtitle">
+        {{ t('empire.heritage_card_desc') }}
+      </p>
+      <div class="gold-divider"></div>
+    </div>
+  </header>
+
+  <section class="container container-narrow section-block museum-showcase-section">
+    <div class="museum-section-group">
+      <div class="museum-section-header">
+        <span class="eyebrow">{{ t('empire.heritage_label') }}</span>
+        <h2>{{ t('empire.heritage_card_title') }}</h2>
+      </div>
+
+      <div class="museum-cards-grid">
+        {% for doc in documents %}
+          <article class="museum-spotlight-card museum-spotlight-card--compact">
+            {% if doc.image_path %}
+              <div class="museum-spotlight-media museum-spotlight-media--compact media-document">
+                <img src="{{ url_for('static', filename=doc.image_path) }}" alt="{{ loc(doc, 'title') }}" loading="lazy">
+              </div>
+            {% endif %}
+            <div class="museum-spotlight-body">
+              <span class="card-kicker">{{ t_val(doc.document_type) }}</span>
+              <h3 class="museum-spotlight-title">
+                {% if 'Rajmudra' in doc.title %}
+                  Rajmudra — Royal State Seal
+                {% elif 'Modi-Script' in doc.title %}
+                  Modi-Script Archival Dispatch
+                {% else %}
+                  {{ loc(doc, 'title') }}
+                {% endif %}
+              </h3>
+              <p class="museum-spotlight-desc">
+                {{ loc(doc, 'summary') }}
+              </p>
+              <div class="museum-spotlight-actions">
+                <button
+                  type="button"
+                  class="btn-secondary btn-disclosure"
+                  data-disclosure-toggle="admin-doc-{{ doc.id }}"
+                  data-label-open="{{ t('common.explore_more') }}"
+                  data-label-close="{{ t('common.close_details') }}"
+                  aria-expanded="false"
+                  aria-controls="admin-doc-{{ doc.id }}"
+                >{{ t('common.explore_more') }}</button>
+              </div>
+              <div id="admin-doc-{{ doc.id }}" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+                <div class="disclosure-panel-inner">
+                  <div class="disclosure-panel-body disclosure-panel-body--inline">
+                    <dl class="disclosure-meta-grid">
+                      <div>
+                        <dt>{{ t('battle_detail.date_period') }}</dt>
+                        <dd>{{ doc.date_display }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ t('admin_doc.script')|replace(':', '') }}</dt>
+                        <dd>{{ doc.language_script }}</dd>
+                      </div>
+                    </dl>
+                    {% if doc.transcript_excerpt %}
+                      <blockquote class="archival-quote" style="margin: 12px 0;">
+                        {{ doc.transcript_excerpt }}
+                      </blockquote>
+                    {% endif %}
+                    {% if doc.archival_notes %}
+                      <p style="font-size: 0.88rem; color: var(--ivory-soft); margin: 8px 0 0;">
+                        <strong style="color: var(--gold-primary);">{{ t('admin_doc.archival_note') }}</strong>
+                        {{ loc(doc, 'archival_notes') }}
+                      </p>
+                    {% endif %}
+                    {% if 'Ajnapatra' in doc.title %}
+                      <p style="font-size: 0.88rem; color: var(--ivory-soft); margin: 8px 0 0;">
+                        Related Governance Framework: <strong style="color: var(--gold-primary);">Ashtapradhan Mandal</strong> (Council of Eight Ministers) statecraft principles.
+                      </p>
+                    {% endif %}
+                    {% set doc_src = doc.source_url|safe_url %}
+                    {% if doc_src %}
+                      <div style="margin-top: 10px;">
+                        <a href="{{ doc_src }}" target="_blank" rel="noopener noreferrer" class="btn-tool">{{ t('admin_doc.archival_source') }}</a>
+                      </div>
+                    {% endif %}
+                    <div class="disclosure-footer">
+                      <button type="button" class="btn-tool" data-disclosure-close="admin-doc-{{ doc.id }}">{{ t('common.back_to_overview') }}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

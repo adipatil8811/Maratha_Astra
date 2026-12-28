@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Historic Fort Silhouette">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#2a2115"/>
+      <stop offset="55%" stop-color="#14100b"/>
+      <stop offset="100%" stop-color="#0b0907"/>
+    </radialGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6b4e27" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#d4af37" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#6b4e27" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <g stroke="#b88852" stroke-opacity="0.22" fill="none">
+    <rect x="28" y="28" width="744" height="544" rx="2"/>
+    <rect x="38" y="38" width="724" height="524" rx="1"/>
+  </g>
+  <path d="M40 480 L195 310 L265 345 L400 225 L535 345 L605 305 L760 480 Z" fill="#17120c" stroke="#6b4e27" stroke-opacity="0.45" stroke-width="1.5"/>
+  <g fill="#231b11" stroke="#c89d4c" stroke-width="2" stroke-opacity="0.72">
+    <path d="M270 365 L270 295 L290 295 L290 310 L315 310 L315 295 L335 295 L335 310 L365 310 L365 275 L385 275 L385 290 L415 290 L415 275 L435 275 L435 310 L465 310 L465 295 L485 295 L485 310 L510 310 L510 295 L530 295 L530 365 Z"/>
+    <path d="M376 365 L376 330 Q400 308 424 330 L424 365 Z" fill="#0d0b08"/>
+  </g>
+  <line x1="210" y1="418" x2="590" y2="418" stroke="url(#goldLine)" stroke-width="1.5"/>
+  <text x="400" y="452" text-anchor="middle" fill="#c89d4c" font-family="Cinzel, Georgia, serif" font-size="16" letter-spacing="4" opacity="0.78">SWARAJYA FORT ARCHIVE</text>
+</svg>

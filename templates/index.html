@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('brand.title') }} | {{ t('brand.subtitle') }}{% endblock %}
+{% block meta_description %}{{ t('home.lead') }}{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">
+{{ {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "MARATHA ASTRA",
+  "url": canonical_origin,
+  "description": "Digital preservation museum uniting interactive 3D historic Maratha weapons with warrior dossiers, forts, battles, naval history, and primary archival sources."
+}|tojson }}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="hero-section{% if hero_relics %} has-showcase{% endif %}">
+  <div class="hero-bg-emblem" aria-hidden="true">
+    <img
+      class="hero-bg-logo"
+      src="{{ url_for('static', filename='images/artifacts/logo.png') }}"
+      alt=""
+      width="1254"
+      height="1254"
+      loading="lazy"
+      decoding="async"
+    >
+  </div>
+  <div class="hero-bg-scrim" aria-hidden="true"></div>
+  <div class="hero-floor" aria-hidden="true"></div>
+  <div class="container hero-content">
+    <div class="hero-copy">
+    <span class="eyebrow">{{ t('home.eyebrow') }}</span>
+    <h1>{{ t('brand.title') }}</h1>
+    <p class="hero-short-tagline">
+      {{ t('home.short_tagline') }}
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('public.models_exhibition') }}" class="btn-primary">{{ t('home.cta_weapons') }}</a>
+      <button
+        type="button"
+        class="btn-secondary btn-disclosure"
+        data-disclosure-toggle="hero-intro-panel"
+        data-label-open="{{ t('common.learn_more') }}"
+        data-label-close="{{ t('common.close_details') }}"
+        aria-expanded="false"
+        aria-controls="hero-intro-panel"
+      >{{ t('common.learn_more') }}</button>
+    </div>
+
+    <div id="hero-intro-panel" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+      <div class="disclosure-panel-inner">
+        <div class="disclosure-panel-body disclosure-panel-body--hero">
+          <p class="hero-lead" style="margin-bottom: 22px;">
+            {{ t('home.lead') }}
+          </p>
+          <div class="stats-strip stats-strip-4" style="margin-top: 0;">
+            <div class="stat-box">
+              <strong>{{ counts.weapons }}</strong>
+              <span>{{ t('home.stat_weapons') }}</span>
+            </div>
+            <div class="stat-box">
+              <strong>{{ counts.warriors }}</strong>
+              <span>{{ t('home.stat_warriors') }}</span>
+            </div>
+            <div class="stat-box">
+              <strong>{{ counts.forts }}</strong>
+              <span>{{ t('home.stat_forts') }}</span>
+            </div>
+            <div class="stat-box">
+              <strong>{{ counts.battles }}</strong>
+              <span>{{ t('home.stat_battles') }}</span>
+            </div>
+          </div>
+          <div class="disclosure-trigger-row">
+            <a href="{{ url_for('public.warriors_index') }}" class="btn-secondary">{{ t('home.cta_warriors') }}</a>
+            <button type="button" class="btn-tool" data-disclosure-close="hero-intro-panel">{{ t('common.back_to_overview') }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    {% if hero_relics %}
+    <figure class="hero-showcase">
+      <div class="relic-ring" data-relic-ring role="group" aria-label="{{ t('home.hero3d_label') }}">
+        {% for item in hero_relics %}
+        <a class="relic" href="{{ url_for('public.artifact_detail', slug=item.slug) }}" title="{{ loc(item, 'name') }} — {{ loc(item, 'subtitle') }}" data-weapon-desc="{{ loc(item, 'short_description') }}">
+          {% set relic_img = cutout_for(item.primary_photo_path) or item.primary_photo_path %}
+          <img src="{{ url_for('static', filename=relic_img) }}" alt="">
+          <span>{{ loc(item, 'name') }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      <figcaption>{{ t('home.hero3d_hint') }}</figcaption>
+    </figure>
+    {% endif %}
+  </div>
+</section>
+
+{% macro view_all(endpoint, total, noun) %}
+{% if total > 4 %}
+<div class="section-expand-bar">
+  <div class="section-expand-meta">{{ t('common.showing_partial', limit=4, total=total, noun=noun) }}</div>
+  <a class="btn-show-more" href="{{ url_for(endpoint) }}">{{ t('home.view_all', count=total, noun=noun) }}</a>
+</div>
+{% endif %}
+{% endmacro %}
+
+<!-- Featured 3D Weapons -->
+<section class="home-section" style="border-bottom: 1px solid var(--border-bronze);">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">{{ t('home.sec_weapons_eyebrow') }}</span>
+        <h2 style="margin-bottom: 0;">{{ t('home.sec_weapons_title') }}</h2>
+      </div>
+      <a href="{{ url_for('public.models_exhibition') }}" class="btn-secondary">{{ t('home.sec_weapons_cta') }}</a>
+    </div>
+
+    <div id="home-weapons-grid" class="home-cards-grid">
+      {% for item in featured[:4] %}
+      <article class="artifact-tile">
+        {% set cutout = cutout_for(item.primary_photo_path) %}
+        <div class="artifact-tile-media media-weapon{% if cutout %} media-cutout{% endif %}">
+          {% if cutout %}
+            <img class="cutout-img" src="{{ url_for('static', filename=cutout) }}" alt="{{ loc(item, 'name') }}" loading="lazy">
+          {% elif item.primary_photo_path %}
+          <img class="media-bg-blur" src="{{ url_for('static', filename=item.primary_photo_path) }}" alt="" aria-hidden="true" loading="lazy">
+          <img class="media-fg-fit" src="{{ url_for('static', filename=item.primary_photo_path) }}" alt="{{ loc(item, 'name') }}" loading="lazy">
+          {% else %}
+          <div class="artifact-tile-placeholder">{{ t('home.3d_ready') }}</div>
+          {% endif %}
+        </div>
+        <div class="artifact-tile-body artifact-tile-body--minimal">
+          <span class="card-kicker">{{ t_val(item.category) }}</span>
+          <h3>{{ loc(item, 'name') }}</h3>
+          <div class="card-actions card-actions--pair">
+            <a href="{{ url_for('public.artifact_detail', slug=item.slug) }}" class="btn-secondary">{{ t('common.read_more') }}</a>
+            <a href="{{ url_for('public.artifact_3d_viewer', slug=item.slug) }}" class="btn-primary" data-open-weapon-3d="{{ item.id }}" data-weapon-slug="{{ item.slug }}">{{ t('common.open_3d_model') }}</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    {{ view_all('public.artifacts_index', featured|length, t('common.noun_weapons')) }}
+  </div>
+</section>
+
+<!-- Architects & Strongholds of Swarajya (Forts) -->
+<section class="home-section" style="border-bottom: 1px solid var(--border-bronze);">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">{{ t('home.sec_forts_eyebrow') }}</span>
+        <h2 style="margin-bottom: 0;">{{ t('home.sec_forts_title') }}</h2>
+      </div>
+      <a href="{{ url_for('public.forts_index') }}" class="btn-secondary">{{ t('home.sec_forts_all', count=counts.forts) }}</a>
+    </div>
+
+    <div id="home-forts-grid" class="home-cards-grid">
+      {% for fort in featured_forts[:4] %}
+      <article class="artifact-tile">
+        <div class="artifact-tile-media media-fort">
+          {% if fort.primary_photo_path %}
+          <img src="{{ url_for('static', filename=fort.primary_photo_path) }}" alt="{{ loc(fort, 'name') }}" loading="lazy">
+          {% else %}
+          <div class="artifact-tile-placeholder">{{ t_val(fort.fort_type) }}</div>
+          {% endif %}
+        </div>
+        <div class="artifact-tile-body artifact-tile-body--minimal">
+          <span class="card-kicker">{{ t_val(fort.fort_type) }}</span>
+          <h3>{{ fort.marathi_name if current_lang == 'mr' and fort.marathi_name else fort.name }}</h3>
+          <div class="card-actions card-actions--single">
+            <a href="{{ url_for('public.fort_detail', slug=fort.slug) }}" class="btn-secondary">{{ t('common.read_more') }}</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    {{ view_all('public.forts_index', featured_forts|length, t('common.noun_strongholds')) }}
+  </div>
+</section>
+
+<!-- Legendary Warriors of Swarajya -->
+<section class="home-section" style="border-bottom: 1px solid var(--border-bronze);">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">{{ t('home.sec_warriors_eyebrow') }}</span>
+        <h2 style="margin-bottom: 0;">{{ t('home.sec_warriors_title') }}</h2>
+      </div>
+      <a href="{{ url_for('public.warriors_index') }}" class="btn-secondary">{{ t('home.sec_warriors_all', count=counts.warriors) }}</a>
+    </div>
+
+    <div id="home-warriors-grid" class="home-cards-grid">
+      {% for w in featured_warriors[:4] %}
+      <article class="artifact-tile">
+        <div class="artifact-tile-media media-portrait">
+          {% if w.public_portrait_path %}
+          <img src="{{ url_for('static', filename=w.public_portrait_path) }}" alt="{{ loc(w, 'name') }}"{% if w.portrait_focus_class %} class="{{ w.portrait_focus_class }}"{% endif %} loading="lazy">
+          {% else %}
+          <div class="artifact-tile-placeholder"
+            style="flex-direction: column; gap: 8px; padding: 18px; text-align: center;">
+            <div class="portrait-placeholder-monogram" style="width: 56px; height: 56px; font-size: 1.2rem;">{{
+              w.name[0] }}</div>
+            <span style="font-size: 0.72rem; color: var(--stone-muted);">{{ loc(w, 'era_label') }}</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="artifact-tile-body artifact-tile-body--minimal">
+          <span class="card-kicker">{{ t_val(w.role_category) }}</span>
+          <h3>{{ loc(w, 'name') }}</h3>
+          <div class="card-actions card-actions--single">
+            <a href="{{ url_for('public.warrior_detail', slug=w.slug) }}" class="btn-secondary">{{ t('common.read_more') }}</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    {{ view_all('public.warriors_index', featured_warriors|length, t('common.noun_personalities')) }}
+  </div>
+</section>
+
+<!-- Historic Battles & Campaigns -->
+<section class="home-section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">{{ t('home.sec_battles_eyebrow') }}</span>
+        <h2 style="margin-bottom: 0;">{{ t('home.sec_battles_title') }}</h2>
+      </div>
+      <a href="{{ url_for('public.battles_index') }}" class="btn-secondary">{{ t('home.sec_battles_all', count=counts.battles) }}</a>
+    </div>
+
+    <div id="home-battles-grid" class="home-cards-grid">
+      {% for b in featured_battles[:4] %}
+      <article class="artifact-tile">
+        <div class="artifact-tile-media media-battle">
+          {% if b.image_path %}
+          <img src="{{ url_for('static', filename=b.image_path) }}" alt="{{ loc(b, 'name') }}" loading="lazy">
+          {% else %}
+          <div class="artifact-tile-placeholder">{{ b.date_display }}</div>
+          {% endif %}
+        </div>
+        <div class="artifact-tile-body artifact-tile-body--minimal">
+          <span class="card-kicker">{{ b.date_display }}</span>
+          <h3>{{ loc(b, 'name') }}</h3>
+          <div class="card-actions card-actions--single">
+            <a href="{{ url_for('public.battle_detail', slug=b.slug) }}" class="btn-secondary">{{ t('common.read_more') }}</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    {{ view_all('public.battles_index', featured_battles|length, t('common.noun_campaigns')) }}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if hero_relics %}
+<script type="module" src="{{ url_for('static', filename='js/relic_ring.js', v=asset_version) }}"></script>
+{% endif %}
+{% endblock %}

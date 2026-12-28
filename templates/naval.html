@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('naval.title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}{{ t('naval.subtitle') }}{% endblock %}
+
+{% block content %}
+  <header class="exhibition-header naval-hero-theme">
+    <div class="container">
+      <span class="eyebrow">{{ t('naval.eyebrow') }}</span>
+      <h1>{{ t('naval.title') }}</h1>
+      <p class="subtitle">
+        {{ t('naval.subtitle') }}
+      </p>
+      <div class="gold-divider"></div>
+    </div>
+  </header>
+
+  <section class="container container-narrow section-block museum-showcase-section">
+    <div class="museum-section-group">
+      <div class="museum-section-header">
+        <span class="eyebrow">{{ t('naval.pillars_eyebrow') }}</span>
+        <h2>{{ t('naval.pillars_title') }}</h2>
+      </div>
+
+      {% set naval_pillars = [
+        ('p1', 'images/heritage/maratha_navy_grab.jpg', t('naval.p1_title'), t('naval.p1_short'), t('naval.p1_detail')),
+        ('p2', 'images/forts/sindhudurg.jpg', t('naval.p2_title'), t('naval.p2_short'), t('naval.p2_detail')),
+        ('p3', 'images/forts/vijaydurg.jpg', t('naval.p3_title'), t('naval.p3_short'), t('naval.p3_detail')),
+        ('p4', 'images/heritage/shivaji_rajmudra.jpg', t('naval.p4_title'), t('naval.p4_short'), t('naval.p4_detail')),
+        ('p5', 'images/forts/sindhudurg.jpg', t('naval.p5_title'), t('naval.p5_short'), t('naval.p5_detail')),
+        ('p6', 'images/heritage/maratha_navy_grab.jpg', t('naval.p6_title'), t('naval.p6_short'), t('naval.p6_detail')),
+        ('p7', 'images/forts/vijaydurg.jpg', t('naval.p7_title'), t('naval.p7_short'), t('naval.p7_detail')),
+        ('p8', 'images/heritage/maratha_navy_grab.jpg', t('naval.p8_title'), t('naval.p8_short'), t('naval.p8_detail'))
+      ] %}
+
+      <div class="museum-cards-grid">
+        {% for pid, img_path, p_title, p_short, p_detail in naval_pillars %}
+          <article class="museum-spotlight-card museum-spotlight-card--compact">
+            <div class="museum-spotlight-media museum-spotlight-media--compact">
+              <img src="{{ url_for('static', filename=img_path) }}" alt="{{ p_title }}" loading="lazy">
+            </div>
+            <div class="museum-spotlight-body">
+              <h3 class="museum-spotlight-title">{{ p_title }}</h3>
+              <p class="museum-spotlight-desc">
+                {{ p_short }}
+              </p>
+              <div class="museum-spotlight-actions">
+                <button
+                  type="button"
+                  class="btn-secondary btn-disclosure"
+                  data-disclosure-toggle="aarmaar-{{ pid }}"
+                  data-label-open="{{ t('common.explore_more') }}"
+                  data-label-close="{{ t('common.close_details') }}"
+                  aria-expanded="false"
+                  aria-controls="aarmaar-{{ pid }}"
+                >{{ t('common.explore_more') }}</button>
+              </div>
+              <div id="aarmaar-{{ pid }}" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+                <div class="disclosure-panel-inner">
+                  <div class="disclosure-panel-body disclosure-panel-body--inline">
+                    <div class="essay-text" style="margin-bottom: 14px;">{{ p_detail }}</div>
+                    {% if pid == 'p6' and kanhoji %}
+                      <div style="margin-bottom: 12px;">
+                        <a href="{{ url_for('public.warrior_detail', slug=kanhoji.slug) }}" class="related-chip">
+                          {{ loc(kanhoji, 'name') }} &rarr;
+                        </a>
+                      </div>
+                    {% endif %}
+                    <div class="disclosure-footer">
+                      <button type="button" class="btn-tool" data-disclosure-close="aarmaar-{{ pid }}">{{ t('common.back_to_overview') }}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if topics %}
+      <div class="museum-section-group">
+        <div class="museum-card-stack">
+          {% for topic in topics %}
+            <article class="museum-spotlight-card">
+              {% if topic.image_path %}
+                <div class="museum-spotlight-media">
+                  <img src="{{ url_for('static', filename=topic.image_path) }}" alt="{{ loc(topic, 'title') }}" loading="lazy">
+                </div>
+              {% endif %}
+              <div class="museum-spotlight-body">
+                <h3 class="museum-spotlight-title">{{ loc(topic, 'title') }}</h3>
+                <p class="museum-spotlight-desc">
+                  {{ loc(topic, 'summary') or loc(topic, 'content')[:200] }}
+                </p>
+                <div class="museum-spotlight-actions">
+                  <button
+                    type="button"
+                    class="btn-secondary btn-disclosure"
+                    data-disclosure-toggle="naval-topic-{{ topic.slug }}"
+                    data-label-open="{{ t('common.explore_more') }}"
+                    data-label-close="{{ t('common.close_details') }}"
+                    aria-expanded="false"
+                    aria-controls="naval-topic-{{ topic.slug }}"
+                  >{{ t('common.explore_more') }}</button>
+                </div>
+                <div id="naval-topic-{{ topic.slug }}" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+                  <div class="disclosure-panel-inner">
+                    <div class="disclosure-panel-body disclosure-panel-body--inline">
+                      <div class="essay-text" style="margin-bottom: 16px;">{{ loc(topic, 'content') }}</div>
+                      {% if topic.historiography_notes %}
+                        <div class="historiography-box" style="margin-bottom: 14px;">
+                          <strong style="color: var(--gold-bright);">{{ t('naval.archival_persp') }}</strong>
+                          <span style="color: var(--ivory-soft); font-size: 0.9rem;">{{ loc(topic, 'historiography_notes') }}</span>
+                        </div>
+                      {% endif %}
+                      <div class="exhibit-footer">
+                        <div class="attribution-line">{{ topic.image_attribution }}</div>
+                        <div class="attribution-line">{{ t('empire.sources_prefix') }} {{ topic.references_list|map(attribute='title')|join('; ') }}</div>
+                      </div>
+                      <div class="disclosure-footer">
+                        <button type="button" class="btn-tool" data-disclosure-close="naval-topic-{{ topic.slug }}">{{ t('common.back_to_overview') }}</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="museum-section-group">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">{{ t('naval.littoral_eyebrow') }}</span>
+          <h2>{{ t('naval.littoral_title') }}</h2>
+        </div>
+        <a href="{{ url_for('public.forts_index') }}" class="btn-secondary">{{ t('naval.view_all_forts') }}</a>
+      </div>
+
+      <div class="museum-cards-grid">
+        {% for sf in sea_forts %}
+          <article class="museum-spotlight-card museum-spotlight-card--compact">
+            <div class="museum-spotlight-media museum-spotlight-media--compact">
+              {% if sf.primary_photo_path %}
+                <img src="{{ url_for('static', filename=sf.primary_photo_path) }}" alt="{{ sf.marathi_name if current_lang == 'mr' and sf.marathi_name else loc(sf, 'name') }}" loading="lazy">
+              {% endif %}
+            </div>
+            <div class="museum-spotlight-body">
+              <span class="card-kicker">{{ t_val(sf.fort_type) }}</span>
+              <h3 class="museum-spotlight-title">{{ sf.marathi_name if current_lang == 'mr' and sf.marathi_name else loc(sf, 'name') }}</h3>
+              <p class="museum-spotlight-desc">{{ loc(sf, 'summary') }}</p>
+              <div class="museum-spotlight-actions">
+                <a href="{{ url_for('public.fort_detail', slug=sf.slug) }}" class="btn-secondary">{{ t('common.explore_more') }}</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if naval_battles %}
+      <div class="museum-section-group">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">{{ t('naval.campaigns_eyebrow') }}</span>
+            <h2>{{ t('naval.campaigns_title') }}</h2>
+          </div>
+          <a href="{{ url_for('public.battles_index', type='Naval Engagement') }}" class="btn-secondary">{{ t('naval.filter_naval') }}</a>
+        </div>
+
+        <div class="museum-cards-grid">
+          {% for nb in naval_battles %}
+            <article class="museum-spotlight-card museum-spotlight-card--compact">
+              {% if nb.image_path %}
+                <div class="museum-spotlight-media museum-spotlight-media--compact">
+                  <img src="{{ url_for('static', filename=nb.image_path) }}" alt="{{ loc(nb, 'name') }}" loading="lazy">
+                </div>
+              {% endif %}
+              <div class="museum-spotlight-body">
+                <span class="card-kicker">{{ nb.date_display }}</span>
+                <h3 class="museum-spotlight-title">{{ loc(nb, 'name') }}</h3>
+                <p class="museum-spotlight-desc">{{ loc(nb, 'summary') }}</p>
+                <div class="museum-spotlight-actions">
+                  <a href="{{ url_for('public.battle_detail', slug=nb.slug) }}" class="btn-secondary">{{ t('common.explore_more') }}</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

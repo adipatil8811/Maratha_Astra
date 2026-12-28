@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('bulk.title') }} | {{ t('admin.studio_title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+  <div class="container">
+    {% set active_tab = 'ai3d' %}
+    {% include "admin/_admin_nav.html" %}
+
+    <div class="admin-header" style="padding-top: 8px; border-bottom: none;">
+      <div>
+        <span class="eyebrow">{{ t('bulk.eyebrow') }}</span>
+        <h2 style="margin: 0; font-size: 1.65rem;">{{ t('bulk.title') }}</h2>
+        <p style="margin: 6px 0 0; font-size: 0.92rem; color: var(--ivory-soft);">
+          {{ t('bulk.subtitle') }}
+        </p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <a href="{{ url_for('admin.create_artifact') }}" class="btn-secondary">{{ t('bulk.add_new') }}</a>
+      </div>
+    </div>
+
+    <!-- Conversion KPI Dashboard -->
+    <div class="admin-stats ai3d-kpi-grid" data-ai3d-kpis>
+      <div class="stat-box">
+        <strong data-kpi="total">{{ snapshot.counts.total }}</strong>
+        <span>{{ t('bulk.kpi_total') }}</span>
+      </div>
+      <div class="stat-box">
+        <strong data-kpi="already_converted">{{ snapshot.counts.already_converted }}</strong>
+        <span>{{ t('bulk.kpi_converted', pub=snapshot.counts.published) }}</span>
+      </div>
+      <div class="stat-box">
+        <strong data-kpi="ready">{{ snapshot.counts.ready }}</strong>
+        <span>{{ t('bulk.kpi_ready') }}</span>
+      </div>
+      <div class="stat-box">
+        <strong data-kpi="active">{{ snapshot.counts.pending + snapshot.counts.processing }}</strong>
+        <span>{{ t('bulk.kpi_active', p=snapshot.counts.pending, r=snapshot.counts.processing) }}</span>
+      </div>
+      <div class="stat-box">
+        <strong data-kpi="failed">{{ snapshot.counts.failed }}</strong>
+        <span>{{ t('bulk.kpi_failed') }}</span>
+      </div>
+      <div class="stat-box">
+        <strong data-kpi="needs_image">{{ snapshot.counts.missing_image + snapshot.counts.invalid_image }}</strong>
+        <span>{{ t('bulk.kpi_needs_img') }}</span>
+      </div>
+    </div>
+
+    <!-- Active / Latest Batch Progress Bar -->
+    <section
+      class="ai3d-studio-card"
+      style="margin-bottom: 24px;"
+      data-ai3d-bulk-root
+      data-status-url="{{ url_for('admin.ai3d_bulk_status') }}"
+      data-has-active="{{ '1' if snapshot.has_active_batch else '0' }}"
+    >
+      <div class="ai3d-studio-head">
+        <div>
+          <span class="eyebrow">Background Job Queue &middot; Concurrency: {{ queue_concurrency }} &middot; Pacing: {{ min_submit_interval }}s</span>
+          <h3 style="margin: 0; font-size: 1.15rem;">
+            {% if snapshot.latest_batch %}
+              Batch #{{ snapshot.latest_batch.id }} &middot; {{ snapshot.latest_batch.provider|upper }} ({{ snapshot.latest_batch.geometry_quality }})
+            {% else %}
+              No Bulk Conversion Batch Started Yet
+            {% endif %}
+          </h3>
+        </div>
+        {% if snapshot.latest_batch %}
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <span class="ai3d-status-pill is-{{ 'processing' if snapshot.latest_batch.status in ['queued', 'running'] else 'completed' if snapshot.latest_batch.status == 'completed' else 'failed' }}" data-batch-status-pill>
+              {{ snapshot.latest_batch.status|replace('_', ' ')|title }}
+            </span>
+            {% if snapshot.latest_batch.status in ['queued', 'running'] %}
+              <form method="post" action="{{ url_for('admin.ai3d_cancel_batch', batch_id=snapshot.latest_batch.id) }}" data-confirm="Cancel remaining queued jobs in Batch #{{ snapshot.latest_batch.id }}? Completed and in-flight jobs will be preserved." style="margin: 0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-danger" style="padding: 6px 12px; font-size: 0.78rem;">Cancel Queued Jobs</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      {% if snapshot.latest_batch %}
+        <div class="ai3d-progress-track" style="margin-top: 14px;" data-batch-progress-wrap>
+          <div class="ai3d-progress-fill" data-batch-progress-fill style="width: {{ snapshot.latest_batch.progress_pct }}%;"></div>
+        </div>
+        <p style="margin: 0; font-size: 0.84rem; color: var(--ivory-soft);" data-batch-summary>
+          Progress: {{ snapshot.latest_batch.progress_pct }}% &middot;
+          Completed: {{ snapshot.latest_batch.completed_items }} / {{ snapshot.latest_batch.total_items }} &middot;
+          Failed: {{ snapshot.latest_batch.failed_items }} &middot;
+          Skipped: {{ snapshot.latest_batch.skipped_items }} &middot;
+          Cancelled: {{ snapshot.latest_batch.cancelled_items }}
+        </p>
+      {% else %}
+        <p style="margin: 10px 0 0; font-size: 0.88rem; color: var(--ivory-soft);">
+          Recommended workflow: convert <strong>one single artifact</strong> first to verify quality and API credits before starting a full collection batch.
+        </p>
+      {% endif %}
+    </section>
+
+    <!-- Provider Status & Bulk Launch Panel (Explicit Cost Confirmation Required) -->
+    <section class="ai3d-studio-card" style="margin-bottom: 26px;">
+      <div class="ai3d-provider-row" style="margin-bottom: 16px;">
+        {% for p in ai_providers %}
+          <div class="ai3d-provider-chip {% if p.configured %}is-ready{% endif %}">
+            <strong>{{ p.label }}</strong>
+            <span>{{ 'API Key Configured' if p.configured else 'Missing ' ~ p.env_var ~ ' in .env' }}</span>
+            <small>{{ p.pricing_hint }}</small>
+          </div>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('admin.ai3d_start_batch') }}" id="bulk-conversion-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid" style="margin-bottom: 14px;">
+          <div class="form-field">
+            <label for="bulk_provider">AI Provider</label>
+            <select id="bulk_provider" name="ai_provider" data-cost-input>
+              {% for p in ai_providers %}
+                <option value="{{ p.name }}" {% if p.name == default_provider %}selected{% endif %}>
+                  {{ p.label }}{% if not p.configured %} (not configured){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="bulk_quality">Mesh Quality</label>
+            <select id="bulk_quality" name="ai_geometry_quality" data-cost-input>
+              <option value="standard">Standard (Balanced speed &amp; credits)</option>
+              <option value="detailed">Detailed (Higher geometry resolution)</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="bulk_mode">Image Input Mode</label>
+            <select id="bulk_mode" name="ai_input_mode">
+              <option value="single">Single Primary Photo per Artifact</option>
+              <option value="multiview">Multi-View When 2–4 Angles Exist</option>
+            </select>
+          </div>
+
+          <div class="form-field" style="justify-content: center; gap: 8px; padding-top: 12px;">
+            <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-family: var(--font-ui); font-size: 0.88rem;">
+              <input type="checkbox" name="ai_enable_pbr" checked data-cost-input>
+              Enable PBR metallic/roughness textures
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-family: var(--font-ui); font-size: 0.88rem;">
+              <input type="checkbox" name="allow_regenerate">
+              Allow regenerating already-converted models
+            </label>
+          </div>
+        </div>
+
+        <div class="provenance-note" style="margin: 10px 0 16px; max-width: none;" data-cost-banner
+          data-eligible-count="{{ snapshot.counts.eligible_total }}"
+          data-failed-count="{{ snapshot.counts.failed }}"
+        >
+          <strong style="color: var(--gold-bright);">Estimated API Usage (Before Confirming):</strong>
+          <span data-cost-text>{{ snapshot.estimate_all.display_estimate }}</span>
+          <div style="font-size: 0.78rem; color: var(--stone-muted); margin-top: 4px;">
+            Smart skip protects already-converted models, missing images ({{ snapshot.counts.missing_image }}), and invalid images ({{ snapshot.counts.invalid_image }}) from unnecessary API calls.
+          </div>
+        </div>
+
+        <label class="ai3d-confirm-row">
+          <input type="checkbox" name="confirm_cost" value="yes" required data-confirm-cost>
+          <span>I have reviewed the estimated API credit usage and explicitly authorize submitting this conversion batch.</span>
+        </label>
+
+        <div class="ai3d-actions" style="margin-top: 14px;">
+          <button type="submit" name="scope" value="selected" class="btn-primary" data-bulk-btn>
+            Convert Selected Artifacts (<span data-selected-count>0</span>)
+          </button>
+          <button type="submit" name="scope" value="all" class="btn-secondary" data-bulk-btn {% if snapshot.counts.eligible_total == 0 %}disabled{% endif %}>
+            Convert All Eligible ({{ snapshot.counts.eligible_total }})
+          </button>
+          <button type="submit" name="scope" value="retry_failed" class="btn-tool" data-bulk-btn {% if snapshot.counts.failed == 0 %}disabled{% endif %}>
+            Retry All Failed ({{ snapshot.counts.failed }})
+          </button>
+          <button type="button" class="btn-tool" data-select-ready>Select All Ready</button>
+          <button type="button" class="btn-tool" data-select-none>Clear Selection</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Per-Artifact Conversion Queue Table -->
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width: 36px;" scope="col" aria-label="Select artifact"></th>
+            <th>Artifact</th>
+            <th>Photograph Readiness</th>
+            <th>Existing 3D</th>
+            <th>AI Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in snapshot.rows %}
+            <tr data-artifact-row="{{ row.artifact_id }}">
+              <td>
+                <input
+                  type="checkbox"
+                  name="artifact_ids"
+                  value="{{ row.artifact_id }}"
+                  form="bulk-conversion-form"
+                  data-artifact-checkbox
+                  data-eligible="{{ '1' if row.eligible else '0' }}"
+                  aria-label="Select {{ row.name }} for conversion"
+                  {% if row.state in ['missing_image', 'invalid_image', 'pending', 'processing'] %}disabled{% endif %}
+                >
+              </td>
+              <td>
+                <strong style="color: var(--gold-bright);">{{ row.name }}</strong>
+                <div style="font-size: 0.76rem; color: var(--stone-muted);">{{ row.category }} &middot; <code>{{ row.slug }}</code></div>
+              </td>
+              <td style="font-size: 0.8rem;">
+                {% if row.image_valid %}
+                  <div style="color: #cde8c4;">&#10003; Valid ({{ row.image_dims }}, {{ "%.1f"|format(row.image_size_bytes / 1024) }} KB)</div>
+                  {% if row.warning %}
+                    <div style="color: #ebd07a; font-size: 0.74rem; margin-top: 2px;">&#9888; {{ row.warning }}</div>
+                  {% endif %}
+                {% else %}
+                  <div style="color: #f6c2be;">&#9888; {{ row.reason }}</div>
+                  <form method="post" action="{{ url_for('admin.ai3d_upload_photo', artifact_id=row.artifact_id) }}" enctype="multipart/form-data" class="ai3d-inline-upload">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="file" name="photo_file" accept=".jpg,.jpeg,.png,.webp" required aria-label="Upload photo for {{ row.name }}">
+                    <button type="submit" class="btn-tool" style="padding: 4px 9px; font-size: 0.74rem;">Upload Photo</button>
+                  </form>
+                {% endif %}
+              </td>
+              <td style="font-size: 0.78rem; color: var(--ivory-soft);">
+                {% if row.existing_source == 'ai_glb' %}
+                  <span style="color: #cde8c4;">AI GLB (Live)</span>
+                {% elif row.existing_source == 'local_glb' %}
+                  Local GLB
+                {% elif row.existing_source == 'sketchfab' %}
+                  Sketchfab
+                {% else %}
+                  <span style="color: var(--stone-muted);">None</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="ai3d-status-pill is-{{ 'completed' if row.state == 'already_converted' else 'rejected' if row.ai_status == 'rejected' else row.state if row.state in ['pending', 'processing', 'failed'] else 'none' }}" data-row-status>
+                  {% if row.state == 'already_converted' %}
+                    {{ 'Live' if row.published else 'Approved' if row.approved else 'Converted' }}
+                  {% elif row.ai_status == 'rejected' %}
+                    {{ t('admin.ai3d_status_rejected') }}
+                  {% elif row.state == 'ready' %}
+                    Ready
+                  {% elif row.state == 'missing_image' %}
+                    Needs Image
+                  {% elif row.state == 'invalid_image' %}
+                    Fix Image
+                  {% else %}
+                    {{ row.state|title }}
+                  {% endif %}
+                </span>
+                {% if row.state == 'processing' %}
+                  <div style="font-size: 0.74rem; color: var(--gold-bright); margin-top: 3px;">{{ row.ai_progress }}%</div>
+                {% elif row.error %}
+                  <div style="font-size: 0.72rem; color: #f6c2be; margin-top: 3px; max-width: 240px;">{{ row.error[:120] }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <div class="admin-action-cluster">
+                  {% if row.image_valid and row.state not in ['pending', 'processing'] %}
+                    <form method="post" action="{{ url_for('admin.ai3d_generate', artifact_id=row.artifact_id) }}" style="margin: 0;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="return_to" value="bulk">
+                      <input type="hidden" name="ai_provider" value="{{ default_provider }}">
+                      <button type="submit" class="btn-tool" style="padding: 5px 9px; font-size: 0.74rem;">
+                        {% if row.state == 'already_converted' %}Regenerate{% elif row.state == 'failed' %}Retry{% else %}Convert{% endif %}
+                      </button>
+                    </form>
+                  {% endif %}
+
+                  {% if row.has_valid_ai_model %}
+                    <button
+                      type="button"
+                      class="btn-tool"
+                      style="padding: 5px 9px; font-size: 0.74rem;"
+                      data-open-ai-preview="{{ url_for('admin.ai3d_preview_file', artifact_id=row.artifact_id) }}"
+                      data-preview-title="{{ row.name }} — AI 3D Preview"
+                    >
+                      Preview
+                    </button>
+                    {% if not row.approved %}
+                      <form method="post" action="{{ url_for('admin.ai3d_approve', artifact_id=row.artifact_id) }}" style="margin: 0;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="return_to" value="bulk">
+                        <button type="submit" class="btn-tool" style="padding: 5px 9px; font-size: 0.74rem;">Approve</button>
+                      </form>
+                    {% elif not row.published %}
+                      <form method="post" action="{{ url_for('admin.ai3d_publish', artifact_id=row.artifact_id) }}" style="margin: 0;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="return_to" value="bulk">
+                        <button type="submit" class="btn-secondary" style="padding: 5px 9px; font-size: 0.74rem;">Publish</button>
+                      </form>
+                    {% endif %}
+                  {% endif %}
+
+                  <a href="{{ url_for('admin.edit_artifact', artifact_id=row.artifact_id) }}#ai-3d-studio" class="btn-tool" style="padding: 5px 9px; font-size: 0.74rem;">Edit</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Interactive Three.js Preview Modal for Bulk Dashboard -->
+  <div id="ai3d-preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai3d-modal-title" aria-hidden="true">
+    <div class="modal-card" style="max-width: 880px;">
+      <div class="modal-head">
+        <h3 id="ai3d-modal-title" style="margin: 0; font-size: 1.05rem;">AI 3D Model Preview</h3>
+        <button type="button" class="btn-tool" data-close-ai-modal aria-label="Close 3D preview modal">Close &#10005;</button>
+      </div>
+      <div class="modal-body" style="padding: 0; text-align: left;">
+        <div class="viewer-shell" id="ai3d-modal-shell">
+          <div class="viewer-stage" id="ai3d-modal-stage" data-active-method="ai_glb" style="height: 480px;"></div>
+          <div class="viewer-toolbar">
+            <div class="toolbar-group">
+              <button type="button" class="btn-tool" data-action="reset-camera">{{ t('viewer.reset_camera') }}</button>
+              <button type="button" class="btn-tool active" data-action="toggle-rotate" data-glb-only>{{ t('viewer.auto_rotate') }}</button>
+              <button type="button" class="btn-tool" data-action="zoom-in" data-glb-only>{{ t('viewer.zoom_in') }}</button>
+              <button type="button" class="btn-tool" data-action="zoom-out" data-glb-only>{{ t('viewer.zoom_out') }}</button>
+              <button type="button" class="btn-tool" data-action="toggle-wireframe" data-glb-only>{{ t('viewer.wireframe') }}</button>
+              <button type="button" class="btn-tool" data-action="fullscreen">{{ t('viewer.fullscreen') }}</button>
+            </div>
+            <span class="engine-tag">Three.js Admin Preview</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script type="module" src="{{ url_for('static', filename='js/ai3d_bulk.js', v=asset_version) }}"></script>
+{% endblock %}

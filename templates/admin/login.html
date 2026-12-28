@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('admin.login_title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}Curator sign-in portal for managing the Maratha Astra digital heritage museum archive.{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+  <div class="container">
+    <div class="login-shell">
+      <span class="eyebrow">{{ t('admin.login_eyebrow') }}</span>
+      <h1 style="font-size: 1.7rem; margin-bottom: 8px;">{{ t('admin.login_title') }}</h1>
+      <p style="color: var(--ivory-soft); font-size: 0.92rem; margin-bottom: 22px;">
+        {{ t('admin.login_desc') }}
+      </p>
+
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-field" style="margin-bottom: 16px;">
+          <label for="username">{{ t('admin.username') }}</label>
+          <input id="username" name="username" type="text" required autocomplete="username" maxlength="80" placeholder="{{ t('admin.username') }}">
+        </div>
+
+        <div class="form-field" style="margin-bottom: 22px;">
+          <label for="password">{{ t('admin.password') }}</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="{{ t('admin.password') }}">
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%;" data-loading-text="{{ t('admin.signing_in') }}">{{ t('admin.login_btn') }}</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

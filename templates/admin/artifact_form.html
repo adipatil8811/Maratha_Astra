@@ -1,0 +1,665 @@
+{% extends "base.html" %}
+
+{% block title %}{% if artifact %}{{ artifact.name }}{% else %}{{ t('admin.add_weapon') }}{% endif %} | {{ t('admin.studio_title') }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+  <div class="container">
+    {% set active_tab = 'weapons' %}
+    {% include "admin/_admin_nav.html" %}
+  </div>
+  <div class="container container-narrow">
+    <div class="admin-header" style="padding-top: 8px;">
+      <div>
+        <span class="eyebrow">{{ t('admin.form_editor_eyebrow') }}</span>
+        <h1 style="margin: 0;">
+          {% if artifact %}{{ t('admin.btn_edit') }}: {{ loc(artifact, 'name') }}{% else %}{{ t('admin.add_weapon') }}{% endif %}
+        </h1>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        {% if all_artifacts %}
+          <select class="select-input" data-weapon-jump aria-label="{{ t('admin.ai3d_select_weapon') }}" style="max-width: 240px; padding: 7px 10px; font-size: 0.84rem;">
+            <option value="">{{ t('admin.ai3d_select_weapon') }}…</option>
+            {% for wa in all_artifacts %}
+              <option value="{{ url_for('admin.edit_artifact', artifact_id=wa.id) }}" {% if artifact and wa.id == artifact.id %}selected{% endif %}>
+                {{ wa.name }}
+              </option>
+            {% endfor %}
+          </select>
+        {% endif %}
+        <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary">{{ t('admin.form_back_dash') }}</a>
+        {% if artifact %}
+          <a href="{{ url_for('public.artifact_detail', slug=artifact.slug) }}" class="btn-tool">{{ t('admin.form_view_live') }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-card">
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h2 style="font-size: 1.25rem; margin-bottom: 16px;">{{ t('admin.form_sec1') }}</h2>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="name">Weapon Name *</label>
+            <input id="name" name="name" type="text" required value="{{ artifact.name if artifact else '' }}" placeholder="e.g., Bhala or Pata / Dandpatta">
+          </div>
+
+          <div class="form-field">
+            <label for="slug">URL Slug (Optional)</label>
+            <input id="slug" name="slug" type="text" value="{{ artifact.slug if artifact else '' }}" placeholder="auto-generated-from-name">
+          </div>
+
+          <div class="form-field">
+            <label for="subtitle">Museum Subtitle</label>
+            <input id="subtitle" name="subtitle" type="text" value="{{ artifact.subtitle if artifact else '' }}" placeholder="e.g., Maratha Forearm Gauntlet Sword">
+          </div>
+
+          <div class="form-field">
+            <label for="category">Weapon Category</label>
+            <select id="category" name="category">
+              {% for c in category_choices %}
+                <option value="{{ c }}" {% if artifact and artifact.category == c %}selected{% endif %}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="origin_classification">Heritage Classification (Maratha vs. Broader Indian)</label>
+            <select id="origin_classification" name="origin_classification">
+              {% for o in origin_choices %}
+                <option value="{{ o }}" {% if artifact and artifact.origin_classification == o %}selected{% endif %}>{{ o }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="era">Historical Era</label>
+            <input id="era" name="era" type="text" value="{{ artifact.era if artifact else '17th – 18th Century CE' }}">
+          </div>
+
+          <div class="form-field">
+            <label for="region">Region / Provenance</label>
+            <input id="region" name="region" type="text" value="{{ artifact.region if artifact else 'Maharashtra & Deccan Plateau' }}">
+          </div>
+
+          <div class="form-field">
+            <label for="materials">Materials &amp; Metallurgy</label>
+            <input id="materials" name="materials" type="text" value="{{ artifact.materials if artifact else '' }}" placeholder="e.g., Wootz Steel Blade, Brass Koftgari Hilt">
+          </div>
+
+          <div class="form-field full">
+            <label for="dimensions">Dimensions &amp; Weight</label>
+            <input id="dimensions" name="dimensions" type="text" value="{{ artifact.dimensions if artifact else '' }}" placeholder="e.g., Overall Length: ~108 cm · Blade: ~88 cm · Weight: ~1.25 kg">
+          </div>
+
+          <div class="form-field full">
+            <label for="origin_notes">Origin &amp; Heritage Distinction Notes</label>
+            <textarea id="origin_notes" name="origin_notes" placeholder="Clarify whether this arm originated in Maratha workshops, Deccan courts, or wider Indian / Indo-Persian traditions...">{{ artifact.origin_notes if artifact else '' }}</textarea>
+          </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-bronze); margin: 28px 0;">
+
+        <h2 style="font-size: 1.18rem; margin-bottom: 14px;">{{ t('admin.form_sec1_mr') }}</h2>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="name_mr">{{ t('admin.form_name_mr') }}</label>
+            <input id="name_mr" name="name_mr" type="text" value="{{ artifact.name_mr if artifact else '' }}" placeholder="उदा. भाला किंवा पट्टा / दांडपट्टा">
+          </div>
+
+          <div class="form-field">
+            <label for="subtitle_mr">{{ t('admin.form_subtitle_mr') }}</label>
+            <input id="subtitle_mr" name="subtitle_mr" type="text" value="{{ artifact.subtitle_mr if artifact else '' }}" placeholder="उदा. ऐतिहासिक मराठा चिलखती पट्टा">
+          </div>
+
+          <div class="form-field full">
+            <label for="short_description_mr">{{ t('admin.form_short_mr') }}</label>
+            <textarea id="short_description_mr" name="short_description_mr" placeholder="मराठी प्रदर्शन पृष्टासाठी संक्षिप्त वर्णन...">{{ artifact.short_description_mr if artifact else '' }}</textarea>
+          </div>
+
+          <div class="form-field full">
+            <label for="historical_description_mr">{{ t('admin.form_hist_mr') }}</label>
+            <textarea id="historical_description_mr" name="historical_description_mr" style="min-height: 140px;" placeholder="शस्त्राचा इतिहास, बनावट आणि युद्धातील वापर याबद्दल मराठी माहिती...">{{ artifact.historical_description_mr if artifact else '' }}</textarea>
+          </div>
+
+          <div class="form-field full">
+            <label for="origin_notes_mr">{{ t('admin.form_origin_mr') }}</label>
+            <textarea id="origin_notes_mr" name="origin_notes_mr" placeholder="मराठा वारसा व उगम संदर्भातील मराठी टीप...">{{ artifact.origin_notes_mr if artifact else '' }}</textarea>
+          </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-bronze); margin: 28px 0;">
+
+        <h2 style="font-size: 1.25rem; margin-bottom: 16px;">{{ t('admin.form_sec2') }}</h2>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="render_method">Preferred 3D Rendering Method</label>
+            <select id="render_method" name="render_method">
+              <option value="sketchfab" {% if not artifact or artifact.render_method == 'sketchfab' %}selected{% endif %}>
+                Option A — Official Sketchfab Embed
+              </option>
+              <option value="local_glb" {% if artifact and artifact.render_method == 'local_glb' %}selected{% endif %}>
+                Option B — Local GLB / GLTF (Three.js OrbitControls)
+              </option>
+              {% if artifact and artifact.has_publishable_ai_model %}
+                <option value="ai_glb" {% if artifact.render_method == 'ai_glb' %}selected{% endif %}>
+                  Option C — AI-Reconstructed GLB (Approved &amp; Published)
+                </option>
+              {% endif %}
+            </select>
+            <span class="form-hint">AI-generated 3D models appear here once approved and published in the AI 3D Studio below.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="sketchfab_embed_url">Sketchfab Model or Embed URL</label>
+            <input id="sketchfab_embed_url" name="sketchfab_embed_url" type="text" value="{{ artifact.sketchfab_embed_url if artifact else '' }}" placeholder="https://sketchfab.com/models/<uid>/embed or model URL">
+            <span class="form-hint">Optional — paste a Sketchfab UID, model page link, embed URL, or full &lt;iframe&gt; snippet.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="local_model_file">Upload GLB / GLTF 3D Model File</label>
+            <input id="local_model_file" name="local_model_file" type="file" accept=".glb,.gltf">
+            {% if artifact and artifact.local_model_path %}
+              <span class="form-hint">Current local model: <code>{{ artifact.local_model_path }}</code></span>
+            {% else %}
+              <span class="form-hint">Supports binary .glb or .gltf saved directly to the museum's upload archive.</span>
+            {% endif %}
+          </div>
+
+          <div class="form-field">
+            <label for="existing_local_model">Or Select Existing Museum Local GLB Asset</label>
+            <select id="existing_local_model" name="existing_local_model">
+              <option value="__keep__">-- Keep current ({{ artifact.local_model_path if artifact and artifact.local_model_path else 'none' }}) --</option>
+              <option value="">-- Clear local GLB --</option>
+              {% for mpath in existing_models %}
+                <option value="{{ mpath }}" {% if artifact and artifact.local_model_path == mpath %}selected{% endif %}>{{ mpath }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field full">
+            <label for="model_attribution">3D Model Attribution</label>
+            <input id="model_attribution" name="model_attribution" type="text" value="{{ artifact.model_attribution if artifact else '' }}" placeholder="e.g., AI-Reconstructed 3D Approximation generated from archival photograph">
+          </div>
+
+          <div class="form-field">
+            <label for="model_license">Model License</label>
+            <input id="model_license" name="model_license" type="text" value="{{ artifact.model_license if artifact else '' }}" placeholder="e.g., CC Attribution / AI-Generated Commercial">
+          </div>
+
+          <div class="form-field">
+            <label for="model_source_url">3D Model Source URL</label>
+            <input id="model_source_url" name="model_source_url" type="url" value="{{ artifact.model_source_url if artifact else '' }}" placeholder="https://...">
+          </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-bronze); margin: 28px 0;">
+
+        <h2 style="font-size: 1.25rem; margin-bottom: 16px;">{{ t('admin.form_sec3') }}</h2>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="short_description">Short Exhibition Description (/models card) *</label>
+            <textarea id="short_description" name="short_description" required placeholder="Concise historical summary displayed beneath the 3D viewer on /models...">{{ artifact.short_description if artifact else '' }}</textarea>
+          </div>
+
+          <div class="form-field full">
+            <label for="historical_description">Detailed Historical Essay (Artifact Exhibition Page)</label>
+            <textarea id="historical_description" name="historical_description" style="min-height: 170px;" placeholder="Full scholarly commentary covering forging methods, battlefield tactics, and historical chronicles...">{{ artifact.historical_description if artifact else '' }}</textarea>
+          </div>
+
+          <div class="form-field full">
+            <label for="historical_references">Historical References (One per line: Title | Author / Institution | URL)</label>
+            <textarea id="historical_references" name="historical_references" placeholder="Hindu Arms and Ritual | Robert Elgood (2004), Eburon | https://...">{{ artifact.formatted_references_text() if artifact else '' }}</textarea>
+          </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-bronze); margin: 28px 0;">
+
+        <h2 style="font-size: 1.25rem; margin-bottom: 16px;">{{ t('admin.form_sec4') }}</h2>
+        <p class="form-hint" style="margin: -8px 0 16px;">
+          Upload a clear primary front photograph as the minimum requirement for AI 3D generation. Optional multi-angle shots (left, right, back, top) improve back-side geometry fidelity for weapons, hilts, and shields.
+        </p>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="primary_photo_file">Primary Artifact Photograph (Front View)</label>
+            <input id="primary_photo_file" name="primary_photo_file" type="file" accept=".jpg,.jpeg,.png,.webp" data-photo-preview-input="#primary-photo-preview">
+            <div class="admin-photo-preview-wrap" id="primary-photo-preview" {% if not artifact or not artifact.primary_photo_path %}hidden{% endif %}>
+              {% if artifact and artifact.primary_photo_path %}
+                <img src="{{ url_for('static', filename=artifact.primary_photo_path) }}" alt="{{ artifact.name }}">
+              {% endif %}
+            </div>
+            {% if artifact and artifact.primary_photo_path %}
+              <span class="form-hint">Current photo: <code>{{ artifact.primary_photo_path }}</code></span>
+            {% endif %}
+          </div>
+
+          <div class="form-field">
+            <label for="primary_photo_attribution">Primary Image Attribution</label>
+            <input id="primary_photo_attribution" name="primary_photo_attribution" type="text" value="{{ artifact.primary_photo_attribution if artifact else '' }}" placeholder="e.g., Photograph: The Metropolitan Museum of Art · CC0">
+          </div>
+
+          <div class="form-field">
+            <label for="angle_left_file">Optional Left Side View</label>
+            <input id="angle_left_file" name="angle_left_file" type="file" accept=".jpg,.jpeg,.png,.webp">
+          </div>
+
+          <div class="form-field">
+            <label for="angle_right_file">Optional Right Side View</label>
+            <input id="angle_right_file" name="angle_right_file" type="file" accept=".jpg,.jpeg,.png,.webp">
+          </div>
+
+          <div class="form-field">
+            <label for="angle_back_file">Optional Back View</label>
+            <input id="angle_back_file" name="angle_back_file" type="file" accept=".jpg,.jpeg,.png,.webp">
+          </div>
+
+          <div class="form-field">
+            <label for="angle_top_file">Optional Top View</label>
+            <input id="angle_top_file" name="angle_top_file" type="file" accept=".jpg,.jpeg,.png,.webp">
+          </div>
+
+          <div class="form-field">
+            <label for="gallery_photo_file">Add Other Angle / Gallery Photograph</label>
+            <input id="gallery_photo_file" name="gallery_photo_file" type="file" accept=".jpg,.jpeg,.png,.webp">
+          </div>
+
+          <div class="form-field">
+            <label for="gallery_photo_angle">Photo Angle Tag</label>
+            <select id="gallery_photo_angle" name="gallery_photo_angle">
+              {% for angle in angle_choices %}
+                <option value="{{ angle }}">{{ angle|capitalize }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="gallery_photo_caption">Additional Photo Caption</label>
+            <input id="gallery_photo_caption" name="gallery_photo_caption" type="text" placeholder="e.g., Detail of gilded koftgari basket hilt">
+          </div>
+
+          <div class="form-field">
+            <label for="gallery_photo_attribution">Additional Photo Attribution</label>
+            <input id="gallery_photo_attribution" name="gallery_photo_attribution" type="text" placeholder="Photographer / Museum archive &amp; license">
+          </div>
+        </div>
+
+        {% if not artifact %}
+          <hr style="border: none; border-top: 1px solid var(--border-bronze); margin: 28px 0;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 12px;">{{ t('admin.form_sec5') }}</h2>
+          <div class="ai3d-inline-panel">
+            <div class="ai3d-provider-row">
+              {% for p in ai_providers %}
+                <div class="ai3d-provider-chip {% if p.configured %}is-ready{% endif %}">
+                  <strong>{{ p.label }}</strong>
+                  <span>{{ 'API Key Configured' if p.configured else 'Missing ' ~ p.env_var }}</span>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="form-grid" style="margin-top: 14px;">
+              <div class="form-field">
+                <label for="new_ai_provider">AI Reconstruction Provider</label>
+                <select id="new_ai_provider" name="ai_provider">
+                  {% for p in ai_providers %}
+                    <option value="{{ p.name }}" {% if p.name == default_ai_provider %}selected{% endif %}>
+                      {{ p.label }}{% if not p.configured %} (not configured){% endif %}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="new_ai_input_mode">Reconstruction Input Mode</label>
+                <select id="new_ai_input_mode" name="ai_input_mode">
+                  <option value="single">Single Primary Photograph</option>
+                  <option value="multiview">Multi-View (2–4 Tagged Angles)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="new_ai_geometry_quality">Geometry Detail</label>
+                <select id="new_ai_geometry_quality" name="ai_geometry_quality">
+                  <option value="standard">Standard (Balanced speed &amp; credits)</option>
+                  <option value="detailed">Detailed (Higher-resolution mesh)</option>
+                </select>
+              </div>
+              <div class="form-field" style="justify-content: center; gap: 10px; padding-top: 14px;">
+                <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-family: var(--font-ui); font-size: 0.9rem;">
+                  <input type="checkbox" name="ai_enable_pbr" checked>
+                  Generate PBR metallic/roughness textures
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-family: var(--font-ui); font-size: 0.9rem;">
+                  <input type="checkbox" name="start_ai_generation">
+                  Start AI 3D generation immediately after saving
+                </label>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        <hr style="border: none; border-top: 1px solid var(--border-bronze); margin: 28px 0;">
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="display_order">Display Order</label>
+            <input id="display_order" name="display_order" type="number" min="0" max="99999" value="{{ artifact.display_order if artifact else 100 }}">
+          </div>
+
+          <div class="form-field" style="justify-content: center; gap: 12px; padding-top: 18px;">
+            <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-family: var(--font-ui); font-size: 0.92rem;">
+              <input type="checkbox" name="is_published" {% if not artifact or artifact.is_published %}checked{% endif %}>
+              Published on /models and public catalogue
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-family: var(--font-ui); font-size: 0.92rem;">
+              <input type="checkbox" name="is_featured" {% if not artifact or artifact.is_featured %}checked{% endif %}>
+              Highlight on Museum Hall home page
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" data-loading-text="{{ t('admin.saving') }}">
+            {% if artifact %}{{ t('admin.form_save_btn') }}{% else %}{{ t('admin.form_create_btn') }}{% endif %}
+          </button>
+          <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary">{{ t('admin.btn_cancel') }}</a>
+        </div>
+      </form>
+
+      {% if artifact %}
+        <hr id="ai-3d-studio" style="border: none; border-top: 1px solid var(--border-gold); margin: 34px 0 28px;">
+
+        <section
+          class="ai3d-studio-card"
+          data-ai3d-studio
+          data-status-url="{{ url_for('admin.ai3d_status', artifact_id=artifact.id) }}"
+          data-initial-status="{{ artifact.generation_status or 'none' }}"
+        >
+          <div class="ai3d-studio-head">
+            <div>
+              <span class="eyebrow">Real AI Geometry Reconstruction</span>
+              <h2 style="font-size: 1.32rem; margin: 0;">AI Image-to-3D Studio</h2>
+            </div>
+            <span class="ai3d-status-pill is-{{ artifact.generation_status or 'none' }}" data-ai-status-pill>
+              {% if artifact.generation_status == 'pending' %}{{ t('admin.ai3d_status_pending') }}
+              {% elif artifact.generation_status == 'processing' %}{{ t('admin.ai3d_status_processing') }}
+              {% elif artifact.generation_status == 'completed' %}{{ t('admin.ai3d_status_completed') }}
+              {% elif artifact.generation_status == 'rejected' %}{{ t('admin.ai3d_status_rejected') }}
+              {% elif artifact.generation_status == 'failed' %}{{ t('admin.ai3d_status_failed') }}
+              {% else %}{{ t('admin.ai3d_status_none') }}{% endif %}
+            </span>
+          </div>
+
+          <p style="font-size: 0.9rem; color: var(--ivory-soft); margin: 8px 0 14px;" data-ai-progress-text>
+            {% if artifact.generation_status == 'pending' %}
+              Queued — waiting to submit photograph to AI reconstruction provider...
+            {% elif artifact.generation_status == 'processing' %}
+              Generating 3D geometry &amp; PBR textures ({{ artifact.generation_progress }}%)...
+            {% elif artifact.generation_status == 'completed' %}
+              {% if artifact.generated_model_published %}Published and live for museum visitors.
+              {% elif artifact.generated_model_approved %}Approved — ready to publish.
+              {% else %}Completed in private staging — preview and approve before publishing.{% endif %}
+            {% elif artifact.generation_status == 'rejected' %}
+              Rejected during review. Original photographs remain intact — regenerate or upload a corrected GLB.
+            {% elif artifact.generation_status == 'failed' %}
+              Generation failed. Original photographs remain intact — you may retry.
+            {% else %}
+              Submit the artifact photograph(s) to an external AI Image-to-3D engine to reconstruct a real GLB mesh with PBR textures.
+            {% endif %}
+          </p>
+
+          <div class="ai3d-progress-track" data-ai-progress-bar {% if artifact.generation_status not in ['pending', 'processing'] %}hidden{% endif %}>
+            <div class="ai3d-progress-fill" data-ai-progress-fill style="width: {{ artifact.generation_progress or 5 }}%;"></div>
+          </div>
+
+          <div class="ai3d-error-box" data-ai-error-box {% if not artifact.generation_error %}hidden{% endif %}>
+            {{ artifact.generation_error }}
+          </div>
+
+          <div class="ai3d-provider-row" style="margin: 14px 0;">
+            {% for p in ai_providers %}
+              <div class="ai3d-provider-chip {% if p.configured %}is-ready{% endif %}">
+                <strong>{{ p.label }}</strong>
+                <span>{{ 'Configured' if p.configured else 'Add ' ~ p.env_var ~ ' to .env' }}</span>
+                <small>{{ p.pricing_hint }}</small>
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if ai_status and ai_status.has_model %}
+            <div class="ai3d-meta-grid">
+              <div><dt>Provider</dt><dd>{{ ai_status.provider|upper or 'N/A' }}</dd></div>
+              <div><dt>{{ t('admin.ai3d_task_id') }}</dt><dd><code>{{ ai_status.task_id or '—' }}</code></dd></div>
+              <div><dt>Format</dt><dd>{{ ai_status.model_format|upper }}</dd></div>
+              <div><dt>File Size</dt><dd>{{ "%.2f"|format((ai_status.file_bytes or 0) / (1024 * 1024)) }} MB</dd></div>
+              <div><dt>Mesh Geometry</dt><dd>{{ ai_status.vertex_count }} verts &middot; {{ ai_status.face_count }} faces</dd></div>
+              <div><dt>Review State</dt><dd>{{ 'Approved' if ai_status.approved else 'Rejected' if ai_status.status == 'rejected' else 'Awaiting Approval' }}</dd></div>
+              <div><dt>Public State</dt><dd>{{ 'Published' if ai_status.published else 'Staged (Private)' }}</dd></div>
+              <div><dt>{{ t('admin.ai3d_updated') }}</dt><dd>{{ artifact.generation_timestamp.strftime('%Y-%m-%d %H:%M UTC') if artifact.generation_timestamp else '—' }}</dd></div>
+            </div>
+          {% endif %}
+
+          <!-- Start / Regenerate Form -->
+          <form method="post" action="{{ url_for('admin.ai3d_generate', artifact_id=artifact.id) }}" class="ai3d-generate-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="ai_provider">Provider</label>
+                <select id="ai_provider" name="ai_provider">
+                  {% for p in ai_providers %}
+                    <option value="{{ p.name }}" {% if p.name == default_ai_provider %}selected{% endif %}>
+                      {{ p.label }}{% if not p.configured %} (not configured){% endif %}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="ai_input_mode">Input Images</label>
+                <select id="ai_input_mode" name="ai_input_mode">
+                  <option value="single">Single Primary Photo (Front)</option>
+                  <option value="multiview">Multi-View (2–4 Tagged Angles)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="ai_geometry_quality">Geometry Quality</label>
+                <select id="ai_geometry_quality" name="ai_geometry_quality">
+                  <option value="standard">Standard</option>
+                  <option value="detailed">Detailed (Higher Mesh Resolution)</option>
+                </select>
+              </div>
+              <div class="form-field" style="justify-content: center;">
+                <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-family: var(--font-ui); font-size: 0.9rem;">
+                  <input type="checkbox" name="ai_enable_pbr" checked>
+                  Enable PBR Metallic / Roughness Textures
+                </label>
+              </div>
+            </div>
+
+            <div class="ai3d-actions">
+              <button
+                type="submit"
+                class="btn-primary"
+                data-loading-text="Submitting..."
+                {% if artifact.generation_status in ['pending', 'processing'] %}disabled{% endif %}
+              >
+                {% if artifact.generated_model_path or artifact.generation_status == 'failed' %}Regenerate Model{% else %}Generate 3D Model{% endif %}
+              </button>
+              {% if artifact.generated_model_path %}
+                <button type="button" class="btn-secondary" data-ai-preview-btn>Preview Generated Model</button>
+              {% endif %}
+            </div>
+          </form>
+
+          {% if artifact.generated_model_path %}
+            <div class="ai3d-review-grid">
+              <div class="ai3d-review-pane">
+                <div class="ai3d-review-pane-head">{{ t('admin.ai3d_orig_photo') }}</div>
+                {% if artifact.primary_photo_path %}
+                  <div class="ai3d-review-photo-frame">
+                    <img src="{{ url_for('static', filename=artifact.primary_photo_path) }}" alt="{{ artifact.name }}">
+                  </div>
+                {% else %}
+                  <div class="artifact-tile-placeholder" style="min-height: 220px;">No primary photograph attached</div>
+                {% endif %}
+                {% if artifact.photos %}
+                  <div class="ai3d-ref-thumbs">
+                    {% for rp in artifact.photos[:4] %}
+                      <img src="{{ url_for('static', filename=rp.image_path) }}" alt="{{ rp.angle_label }}" title="{{ (rp.angle_label or 'other')|upper }}">
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+              <div class="ai3d-review-pane">
+                <div class="ai3d-review-pane-head">{{ t('admin.ai3d_gen_preview') }}</div>
+                <div class="ai3d-preview-shell" data-ai-preview-shell style="margin-top: 0;">
+                  <div class="viewer-shell">
+                    <div class="viewer-stage" style="height: 360px;" data-active-method="ai_glb" data-title="{{ artifact.name }} — Review Preview">
+                      <div class="viewer-loading">
+                        <div class="loader-ring"></div>
+                        <div class="viewer-loading-text">Loading 3D Review Preview <span class="viewer-progress"></span></div>
+                      </div>
+                      <div
+                        class="glb-stage"
+                        data-glb-viewer
+                        data-model-url="{{ url_for('admin.ai3d_preview_file', artifact_id=artifact.id) }}"
+                        data-title="{{ artifact.name }} (Curator Review)"
+                      ></div>
+                      {% if artifact.is_ai_generated %}
+                        <div class="ai-disclaimer-pill">Curator Preview — AI-Reconstructed Approximation</div>
+                      {% endif %}
+                      <div class="viewer-hint-pill">Drag to rotate &middot; Scroll to zoom &middot; Right-drag to pan</div>
+                    </div>
+                    <div class="viewer-toolbar">
+                      <div class="toolbar-group">
+                        <button type="button" class="btn-tool" data-action="reset-camera">{{ t('viewer.reset_camera') }}</button>
+                        <button type="button" class="btn-tool active" data-action="toggle-rotate" data-glb-only>{{ t('viewer.auto_rotate') }}</button>
+                        <button type="button" class="btn-tool" data-action="zoom-in" data-glb-only>{{ t('viewer.zoom_in') }}</button>
+                        <button type="button" class="btn-tool" data-action="zoom-out" data-glb-only>{{ t('viewer.zoom_out') }}</button>
+                        <button type="button" class="btn-tool" data-action="toggle-wireframe" data-glb-only>{{ t('viewer.wireframe') }}</button>
+                        <button type="button" class="btn-tool" data-action="fullscreen">{{ t('viewer.fullscreen') }}</button>
+                      </div>
+                      <span class="engine-tag">Three.js Review Preview</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ai3d-review-actions">
+              <form method="post" action="{{ url_for('admin.ai3d_approve', artifact_id=artifact.id) }}" style="margin: 0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-tool" {% if artifact.generated_model_approved %}disabled{% endif %}>
+                  {{ t('admin.ai3d_approved') if artifact.generated_model_approved else t('admin.ai3d_approve') }}
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('admin.ai3d_reject', artifact_id=artifact.id) }}" style="margin: 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="reject_reason" class="search-input" style="max-width: 220px; padding: 6px 10px; font-size: 0.78rem;" placeholder="{{ t('admin.ai3d_reject_reason') }}" aria-label="{{ t('admin.ai3d_reject_reason') }}">
+                <button type="submit" class="btn-danger" style="padding: 6px 12px; font-size: 0.78rem;">{{ t('admin.ai3d_reject') }}</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.ai3d_publish', artifact_id=artifact.id) }}" style="margin: 0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-secondary" {% if not artifact.generated_model_approved %}disabled title="Approve the model before publishing"{% endif %}>
+                  {{ t('admin.ai3d_published') if artifact.generated_model_published else t('admin.ai3d_publish') }}
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('admin.ai3d_delete', artifact_id=artifact.id) }}" data-confirm="Delete this staged/generated 3D model? Original artifact photographs will be kept." style="margin: 0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-danger">{{ t('admin.ai3d_delete') }}</button>
+              </form>
+            </div>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('admin.ai3d_upload_glb', artifact_id=artifact.id) }}" enctype="multipart/form-data" class="ai3d-manual-upload-box">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div>
+              <strong style="color: var(--gold-bright); font-size: 0.88rem; display: block;">{{ t('admin.ai3d_upload_corrected') }}</strong>
+              <span class="form-hint">{{ t('admin.ai3d_upload_glb_hint') }}</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px;">
+              <input type="file" name="corrected_glb_file" accept=".glb,.gltf" required aria-label="{{ t('admin.ai3d_upload_corrected') }}">
+              <button type="submit" class="btn-tool" data-loading-text="Uploading…">{{ t('admin.ai3d_manual_upload_btn') }}</button>
+            </div>
+          </form>
+
+          {% if artifact.generation_jobs %}
+            <div style="margin-top: 22px;">
+              <h3 style="font-size: 0.96rem; margin-bottom: 10px;">Generation Job History</h3>
+              <div class="admin-table-wrap" style="margin-bottom: 0;">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Job</th>
+                      <th>Provider / Mode</th>
+                      <th>Status</th>
+                      <th>Mesh</th>
+                      <th>Created / Error</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for job in artifact.generation_jobs[:8] %}
+                      <tr>
+                        <td>#{{ job.id }}</td>
+                        <td style="font-size: 0.8rem;">{{ job.provider|upper }} &middot; {{ job.input_mode }} ({{ job.geometry_quality }})</td>
+                        <td><span class="ai3d-status-pill is-{{ job.status }}">{{ job.status|capitalize }}</span></td>
+                        <td style="font-size: 0.78rem;">
+                          {% if job.vertex_count %}
+                            {{ job.vertex_count }}v / {{ job.face_count }}f
+                          {% else %}
+                            &mdash;
+                          {% endif %}
+                        </td>
+                        <td style="font-size: 0.78rem; color: var(--ivory-soft);">
+                          {{ job.created_at.strftime('%Y-%m-%d %H:%M UTC') if job.created_at else '' }}
+                          {% if job.error_message %}
+                            <div style="color: #f4b7b2; margin-top: 4px;">{{ job.error_message }}</div>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      {% if artifact and artifact.photos %}
+        <hr style="border: none; border-top: 1px solid var(--border-bronze); margin: 32px 0;">
+        <h3 style="margin-bottom: 14px;">Attached Artifact Photographs ({{ artifact.photos|length }})</h3>
+        <div class="photo-gallery">
+          {% for photo in artifact.photos %}
+            <figure class="photo-figure">
+              <img src="{{ url_for('static', filename=photo.image_path) }}" alt="{{ photo.caption }}">
+              <figcaption>
+                <div>
+                  <span class="category-badge" style="margin-right: 6px;">{{ (photo.angle_label or 'other')|upper }}</span>
+                  <strong>{{ photo.caption }}</strong>
+                </div>
+                <div style="color: var(--stone-muted); margin: 4px 0 10px;">{{ photo.attribution }}</div>
+                <form method="post" action="{{ url_for('admin.replace_photo', photo_id=photo.id) }}" enctype="multipart/form-data" class="ai3d-inline-upload" style="margin-bottom: 8px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="file" name="replacement_photo" accept=".jpg,.jpeg,.png,.webp" required aria-label="{{ t('admin.ai3d_replace_photo') }}">
+                  <select name="angle_label" aria-label="Angle" style="padding: 4px 6px; font-size: 0.72rem; background: #14110d; color: var(--ivory-text); border: 1px solid var(--border-bronze); border-radius: 4px;">
+                    {% for angle in angle_choices %}
+                      <option value="{{ angle }}" {% if (photo.angle_label or 'other') == angle %}selected{% endif %}>{{ angle|capitalize }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn-tool" style="padding: 4px 9px; font-size: 0.74rem;">{{ t('admin.ai3d_replace_photo') }}</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.delete_photo', photo_id=photo.id) }}" style="margin: 0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn-danger" style="padding: 5px 10px; font-size: 0.76rem;">Remove Photo</button>
+                </form>
+              </figcaption>
+            </figure>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  {% if artifact %}
+    <script type="module" src="{{ url_for('static', filename='js/ai3d_admin.js', v=asset_version) }}"></script>
+  {% endif %}
+{% endblock %}

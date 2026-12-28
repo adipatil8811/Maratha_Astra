@@ -1,0 +1,1296 @@
+/* ==========================================================================
+   MARATHA ASTRA — Royal Scroll Timeline ("CHRONICLES OF SWARAJYA")
+   Palette:
+     Primary:    Antique Gold  (#C6A15B)
+     Secondary:  Royal Bronze  (#96713E)
+     Background: Deep Charcoal (#100E0B)
+     Parchment:  Aged Vellum   (#C8B49A)
+     Text:       Warm Ivory    (#E8DCC5)
+     Accent:     Muted Saffron (#A85D25)
+   Typography: Cinzel, Cormorant Garamond, Rajdhani (+ Devanagari pairings)
+   ========================================================================== */
+
+.page-public-timeline_page {
+  background: #c8b49a;
+  overflow-x: hidden;
+}
+
+.rs-page {
+  --rs-gold: #c6a15b;
+  --rs-gold-soft: rgba(198, 161, 91, 0.38);
+  --rs-gold-faint: rgba(198, 161, 91, 0.16);
+  --rs-bronze: #96713e;
+  --rs-charcoal: #100e0b;
+  --rs-charcoal-elevated: #171410;
+  --rs-parchment: #c8b49a;
+  --rs-ivory: #e8dcc5;
+  --rs-ivory-muted: #b8a990;
+  --rs-saffron: #a85d25;
+  --rs-font-display: 'Cinzel', 'Noto Serif Devanagari', Georgia, serif;
+  --rs-font-story: 'Cormorant Garamond', 'Noto Serif Devanagari', Georgia, serif;
+  --rs-font-ui: 'Rajdhani', 'Noto Sans Devanagari', sans-serif;
+
+  /* Aged antique parchment outer mat with subtle organic fiber & edge darkening */
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 45%, rgba(232, 220, 197, 0.32) 0%, rgba(150, 113, 62, 0.18) 65%, rgba(62, 46, 28, 0.42) 100%),
+    repeating-linear-gradient(
+      92deg,
+      rgba(120, 92, 58, 0.04) 0px,
+      rgba(120, 92, 58, 0.04) 1px,
+      transparent 1px,
+      transparent 9px
+    ),
+    repeating-linear-gradient(
+      2deg,
+      rgba(90, 68, 42, 0.035) 0px,
+      rgba(90, 68, 42, 0.035) 1px,
+      transparent 1px,
+      transparent 7px
+    ),
+    var(--rs-parchment);
+  padding: clamp(18px, 3vw, 44px) clamp(12px, 2.8vw, 38px) clamp(28px, 4vw, 56px);
+  color: var(--rs-ivory);
+  position: relative;
+}
+
+html[lang="mr"] .rs-page {
+  --rs-font-display: 'Noto Serif Devanagari', 'Cinzel', serif;
+  --rs-font-story: 'Noto Serif Devanagari', 'Cormorant Garamond', serif;
+  --rs-font-ui: 'Noto Sans Devanagari', 'Rajdhani', sans-serif;
+}
+
+.rs-parchment-shell {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 6px;
+  border: 1px solid rgba(120, 88, 46, 0.55);
+  box-shadow:
+    0 28px 68px rgba(32, 22, 12, 0.45),
+    inset 0 0 0 1px rgba(232, 220, 197, 0.28);
+  background: rgba(112, 84, 48, 0.2);
+}
+
+/* Deep Charcoal Royal Display Canvas */
+.rs-canvas {
+  position: relative;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 42%, rgba(150, 113, 62, 0.14) 0%, rgba(16, 14, 11, 0) 68%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(200, 180, 154, 0.015) 0px,
+      rgba(200, 180, 154, 0.015) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    var(--rs-charcoal);
+  border: 1px solid var(--rs-bronze);
+  outline: 1px solid rgba(198, 161, 91, 0.28);
+  outline-offset: -8px;
+  padding: clamp(28px, 3.6vw, 48px) clamp(16px, 3vw, 44px) clamp(24px, 3vw, 40px);
+  overflow: hidden;
+}
+
+/* Subtle Manuscript Corner Flourishes */
+.rs-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: var(--rs-gold);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.78;
+}
+
+.rs-corner--tl { top: 14px; left: 14px; border-top-width: 1px; border-left-width: 1px; }
+.rs-corner--tr { top: 14px; right: 14px; border-top-width: 1px; border-right-width: 1px; }
+.rs-corner--bl { bottom: 14px; left: 14px; border-bottom-width: 1px; border-left-width: 1px; }
+.rs-corner--br { bottom: 14px; right: 14px; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* ---------------- Royal Header ---------------- */
+
+.rs-header {
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto 22px;
+  position: relative;
+  z-index: 3;
+}
+
+.rs-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.rs-rule-wing {
+  width: 36px;
+  height: 1px;
+  background: var(--rs-bronze);
+}
+
+.rs-brand-crest {
+  border-radius: 50%;
+  border: 1px solid var(--rs-gold-soft);
+  padding: 2px;
+  background: var(--rs-charcoal);
+}
+
+.rs-brand-name {
+  font-family: var(--rs-font-ui);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--rs-gold);
+}
+
+.rs-title {
+  margin: 0;
+  font-family: var(--rs-font-display);
+  font-size: clamp(1.95rem, 4.4vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0.14em;
+  color: var(--rs-gold);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.72);
+}
+
+.rs-subtitle {
+  margin: 10px 0 0;
+  font-family: var(--rs-font-story);
+  font-style: italic;
+  font-size: clamp(1.12rem, 1.9vw, 1.38rem);
+  letter-spacing: 0.04em;
+  color: var(--rs-ivory);
+  opacity: 0.9;
+}
+
+.rs-ornament-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.rs-ornament-line {
+  width: min(120px, 24vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rs-gold), transparent);
+}
+
+.rs-ornament-gem {
+  color: var(--rs-saffron);
+  font-size: 0.76rem;
+  line-height: 1;
+}
+
+/* ---------------- Thin Royal Gold Era Indicator Bar ---------------- */
+
+.rs-era-bar {
+  position: relative;
+  margin: 8px auto 14px;
+  max-width: 1260px;
+  padding: 6px 0 2px;
+  z-index: 3;
+}
+
+.rs-era-baseline {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 11px;
+  height: 1px;
+  background: var(--rs-gold-soft);
+  pointer-events: none;
+}
+
+.rs-era-track {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  position: relative;
+}
+
+.rs-era-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--rs-ivory-muted);
+  transition: color 0.22s ease;
+}
+
+.rs-era-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rs-charcoal);
+  border: 1px solid var(--rs-bronze);
+  transform: rotate(45deg);
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.rs-era-range {
+  font-family: var(--rs-font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--rs-gold);
+  white-space: nowrap;
+}
+
+.rs-era-name {
+  font-family: var(--rs-font-story);
+  font-size: 0.86rem;
+  line-height: 1.2;
+  color: var(--rs-ivory-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rs-era-btn:hover .rs-era-pip,
+.rs-era-btn.is-active .rs-era-pip {
+  background: var(--rs-saffron);
+  border-color: var(--rs-gold);
+  transform: rotate(45deg) scale(1.22);
+  box-shadow: 0 0 0 3px rgba(168, 93, 37, 0.26);
+}
+
+.rs-era-btn:hover .rs-era-name,
+.rs-era-btn.is-active .rs-era-name {
+  color: var(--rs-ivory);
+}
+
+.rs-era-btn.is-active .rs-era-range {
+  color: #f0d7a0;
+}
+
+/* ---------------- Curved Horizontal Royal Scroll Stage ---------------- */
+
+.rs-stage {
+  position: relative;
+  margin: 0 calc(-1 * clamp(16px, 3vw, 44px));
+  padding: 6px 0 0;
+}
+
+/* Soft museum spotlight halo behind the central selected portrait */
+.rs-stage-spotlight {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  width: min(460px, 68vw);
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(198, 161, 91, 0.14) 0%, rgba(168, 93, 37, 0.05) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rs-viewport {
+  position: relative;
+  z-index: 2;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-overflow-scrolling: touch;
+  outline: none;
+}
+
+.rs-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.rs-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.rs-viewport:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--rs-gold-soft);
+}
+
+/* Wide curved canvas track */
+.rs-track {
+  position: relative;
+  height: 540px;
+  display: flex;
+  align-items: stretch;
+  min-width: 100%;
+}
+
+.rs-curve-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rs-curve-echo {
+  fill: none;
+  stroke: rgba(150, 113, 62, 0.2);
+  stroke-width: 1;
+  stroke-dasharray: 4 7;
+}
+
+.rs-curve-base {
+  fill: none;
+  stroke: url(#rsGoldGrad);
+  stroke-width: 1.75;
+}
+
+.rs-curve-progress {
+  fill: none;
+  stroke: url(#rsProgressGrad);
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 5px rgba(198, 161, 91, 0.35));
+}
+
+/* Individual Event Node (placed accurately by JS on the curved path) */
+.rs-event {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  transition: opacity 0.35s ease;
+}
+
+.rs-event.is-selected {
+  z-index: 10;
+}
+
+.rs-event:hover {
+  z-index: 12;
+}
+
+/* Small Gold Timeline Marker on the Curve */
+.rs-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--rs-gold);
+  background: var(--rs-charcoal);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  z-index: 6;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.rs-marker-core {
+  width: 8px;
+  height: 8px;
+  background: var(--rs-gold);
+  transform: rotate(45deg);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.rs-event:hover .rs-marker,
+.rs-event.is-selected .rs-marker {
+  border-color: var(--rs-ivory);
+  transform: translate(-50%, -50%) scale(1.24);
+  box-shadow: 0 0 0 5px rgba(168, 93, 37, 0.26);
+}
+
+.rs-event.is-selected .rs-marker-core {
+  background: var(--rs-saffron);
+  transform: rotate(45deg) scale(1.18);
+}
+
+/* Vertical Gold Stem Connecting Marker to Portrait Medallion */
+.rs-stem {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--rs-gold), rgba(198, 161, 91, 0.25));
+  transform: translateX(-50%);
+  z-index: 2;
+  transition: height 0.35s ease, background 0.3s ease;
+}
+
+.rs-event.is-above .rs-stem {
+  bottom: 12px;
+  height: 36px;
+  background: linear-gradient(0deg, var(--rs-gold), rgba(198, 161, 91, 0.25));
+}
+
+.rs-event.is-below .rs-stem {
+  top: 12px;
+  height: 36px;
+}
+
+.rs-event.is-selected .rs-stem {
+  background: var(--rs-saffron);
+  width: 1.5px;
+}
+
+/* Portrait Card Positioned Above or Below the Curve */
+.rs-node-card {
+  position: absolute;
+  left: 0;
+  width: 212px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  z-index: 5;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.rs-event.is-above .rs-node-card {
+  bottom: 48px;
+  flex-direction: column-reverse;
+}
+
+.rs-event.is-below .rs-node-card {
+  top: 48px;
+}
+
+/* Selected Royal Centerpiece Positioning & Scale */
+.rs-event.is-selected .rs-node-card {
+  width: 300px;
+  z-index: 11;
+}
+
+.rs-event.is-selected.is-above .rs-node-card {
+  bottom: 44px;
+}
+
+.rs-event.is-selected.is-below .rs-node-card {
+  top: 44px;
+}
+
+/* Shared 16:9 Museum Image Container */
+.rs-portrait-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+}
+
+.rs-media-frame {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: #14110d;
+  border: 1px solid rgba(198, 161, 91, 0.36);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.68);
+  overflow: hidden;
+  transition:
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    border-color 0.3s ease,
+    filter 0.35s ease;
+}
+
+/* Restrained dark cinematic overlay */
+.rs-media-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 9, 7, 0.08) 0%,
+    rgba(10, 9, 7, 0.02) 52%,
+    rgba(10, 9, 7, 0.42) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.rs-media-frame.is-placeholder::after {
+  display: none;
+}
+
+.rs-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  display: block;
+  background: #171410;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rs-portrait-frame {
+  width: 192px;
+  height: 108px;
+  margin: 0 auto;
+  filter: sepia(0.18) brightness(0.86) contrast(1.04);
+}
+
+.rs-event:hover .rs-portrait-frame {
+  border-color: rgba(198, 161, 91, 0.72);
+  filter: sepia(0.06) brightness(0.98) contrast(1.05);
+}
+
+.rs-event:hover .rs-portrait-frame img,
+.rs-detail-oval:hover img,
+.rs-gallery-item:hover img {
+  transform: scale(1.045);
+}
+
+/* Central Selected Event Image (exact 16:9, larger focus scale) */
+.rs-event.is-selected .rs-portrait-frame {
+  width: 288px;
+  height: 162px;
+  border-color: var(--rs-gold);
+  filter: sepia(0.04) brightness(1.02) contrast(1.05);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(168, 93, 37, 0.45),
+    0 0 28px rgba(198, 161, 91, 0.2);
+}
+
+/* Tasteful Manuscript Placeholder Medallion (when authentic visual unavailable) */
+.rs-placeholder-mat {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(200, 180, 154, 0.22), rgba(22, 18, 13, 0.95) 75%),
+    #16120d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--rs-gold);
+}
+
+.rs-placeholder-ornament {
+  font-size: 0.7rem;
+  color: var(--rs-saffron);
+}
+
+.rs-placeholder-initial {
+  font-family: var(--rs-font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--rs-gold);
+}
+
+.rs-event.is-selected .rs-placeholder-initial {
+  font-size: 2.9rem;
+}
+
+.rs-placeholder-line {
+  width: 24px;
+  height: 1px;
+  background: var(--rs-bronze);
+  margin-top: 2px;
+}
+
+/* Node Typography */
+.rs-node-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+
+.rs-node-year {
+  font-family: var(--rs-font-ui);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--rs-gold);
+}
+
+.rs-approx-mark {
+  color: var(--rs-saffron);
+  margin-left: 2px;
+}
+
+.rs-event.is-selected .rs-node-year {
+  font-size: 0.96rem;
+  color: #f0d7a0;
+}
+
+.rs-node-title {
+  margin: 0;
+  font-family: var(--rs-font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: var(--rs-ivory);
+  opacity: 0.88;
+}
+
+.rs-event.is-selected .rs-node-title {
+  font-size: 0.94rem;
+  opacity: 1;
+  color: var(--rs-ivory);
+}
+
+.rs-node-subject {
+  font-family: var(--rs-font-story);
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--rs-ivory-muted);
+  line-height: 1.2;
+}
+
+.rs-node-brief {
+  display: none;
+  margin: 4px 0 0;
+  font-family: var(--rs-font-story);
+  font-size: 0.86rem;
+  line-height: 1.3;
+  color: var(--rs-ivory-muted);
+  max-width: 240px;
+}
+
+.rs-event.is-selected .rs-node-brief {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: rsFadeIn 0.4s ease forwards;
+}
+
+/* Side Previous / Next Navigation Arrows */
+.rs-nav-btn {
+  position: absolute;
+  top: 48%;
+  transform: translateY(-50%);
+  z-index: 15;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(16, 14, 11, 0.88);
+  border: 1px solid rgba(198, 161, 91, 0.55);
+  color: var(--rs-gold);
+  font-size: 1.05rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.rs-nav-btn--prev { left: 18px; }
+.rs-nav-btn--next { right: 18px; }
+
+.rs-nav-btn:hover:not(:disabled) {
+  background: var(--rs-saffron);
+  border-color: var(--rs-ivory);
+  color: var(--rs-charcoal);
+}
+
+.rs-nav-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+/* Progress Footer inside Stage */
+.rs-progress-footer {
+  max-width: 820px;
+  margin: 4px auto 0;
+  padding: 0 24px 12px;
+  text-align: center;
+  position: relative;
+  z-index: 4;
+}
+
+.rs-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-family: var(--rs-font-ui);
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rs-progress-era {
+  color: var(--rs-gold);
+  font-weight: 600;
+}
+
+.rs-progress-count {
+  color: var(--rs-ivory-muted);
+}
+
+.rs-progress-rail {
+  width: 100%;
+  height: 2px;
+  background: rgba(198, 161, 91, 0.22);
+  overflow: hidden;
+}
+
+.rs-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--rs-saffron), var(--rs-gold));
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rs-progress-hint {
+  margin-top: 8px;
+  font-family: var(--rs-font-ui);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(184, 169, 144, 0.75);
+}
+
+/* ---------------- Refined Historical Information Panel ---------------- */
+
+.rs-detail-panel {
+  margin-top: 20px;
+  padding: clamp(20px, 2.8vw, 32px);
+  background: rgba(23, 20, 16, 0.9);
+  border-top: 1px solid rgba(198, 161, 91, 0.42);
+  border-bottom: 1px solid rgba(150, 113, 62, 0.3);
+  position: relative;
+  z-index: 4;
+}
+
+.rs-detail-overview {
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 34px);
+  align-items: center;
+  transition: opacity 0.28s ease;
+}
+
+.rs-detail-overview.is-swapping {
+  opacity: 0.3;
+}
+
+.rs-detail-media-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  width: 100%;
+}
+
+.rs-detail-oval {
+  width: 100%;
+  max-width: 288px;
+  height: 162px;
+  border-radius: 6px;
+}
+
+.rs-detail-oval img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rs-detail-auth {
+  font-family: var(--rs-font-ui);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  color: var(--rs-ivory-muted);
+}
+
+.rs-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.rs-detail-date {
+  font-family: var(--rs-font-ui);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f0d7a0;
+  padding: 3px 10px;
+  border: 1px solid rgba(168, 93, 37, 0.75);
+  background: rgba(168, 93, 37, 0.18);
+}
+
+.rs-detail-badge {
+  font-family: var(--rs-font-ui);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-gold);
+}
+
+.rs-detail-era-pill {
+  font-family: var(--rs-font-ui);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--rs-ivory-muted);
+  border-left: 1px solid rgba(198, 161, 91, 0.35);
+  padding-left: 10px;
+}
+
+.rs-detail-title {
+  margin: 0 0 4px;
+  font-family: var(--rs-font-display);
+  font-size: clamp(1.38rem, 2.5vw, 2.05rem);
+  line-height: 1.2;
+  color: var(--rs-gold);
+}
+
+.rs-detail-subject {
+  margin: 0 0 12px;
+  font-family: var(--rs-font-story);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--rs-parchment);
+}
+
+.rs-detail-summary {
+  margin: 0 0 18px;
+  font-family: var(--rs-font-story);
+  font-size: 1.18rem;
+  line-height: 1.62;
+  color: var(--rs-ivory);
+  max-width: 78ch;
+}
+
+.rs-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.rs-btn-gold,
+.rs-btn-ghost,
+.rs-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-family: var(--rs-font-ui);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.rs-btn-gold {
+  background: var(--rs-saffron);
+  border: 1px solid var(--rs-gold);
+  color: var(--rs-charcoal);
+}
+
+.rs-btn-gold:hover {
+  background: var(--rs-gold);
+  color: var(--rs-charcoal);
+}
+
+.rs-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--rs-bronze);
+  color: var(--rs-gold);
+}
+
+.rs-btn-ghost:hover {
+  background: rgba(198, 161, 91, 0.12);
+  border-color: var(--rs-gold);
+}
+
+.rs-detail-stepper {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.rs-step-btn {
+  padding: 8px 14px;
+  background: rgba(16, 14, 11, 0.72);
+  border: 1px solid rgba(198, 161, 91, 0.35);
+  color: var(--rs-ivory);
+}
+
+.rs-step-btn:hover:not(:disabled) {
+  border-color: var(--rs-gold);
+  color: var(--rs-gold);
+}
+
+.rs-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Expandable Progressive Disclosure Drawer */
+.rs-drawer-body {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(198, 161, 91, 0.24);
+}
+
+.rs-drawer-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+}
+
+.rs-drawer-col h3 {
+  margin: 14px 0 8px;
+  font-family: var(--rs-font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rs-gold);
+}
+
+.rs-drawer-col h3:first-child {
+  margin-top: 0;
+}
+
+.rs-drawer-col p {
+  margin: 0 0 12px;
+  font-family: var(--rs-font-story);
+  font-size: 1.12rem;
+  line-height: 1.62;
+  color: var(--rs-ivory);
+}
+
+.rs-drawer-sources {
+  margin: 0;
+  padding-left: 18px;
+  font-family: var(--rs-font-ui);
+  font-size: 0.88rem;
+  color: var(--rs-ivory-muted);
+}
+
+.rs-drawer-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.rs-gallery-item {
+  margin: 0;
+  background: var(--rs-charcoal);
+  border: 1px solid rgba(198, 161, 91, 0.28);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.rs-gallery-media-frame {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.rs-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rs-gallery-item figcaption {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--rs-font-story);
+  font-size: 0.86rem;
+  color: var(--rs-ivory);
+}
+
+.rs-gallery-item figcaption small {
+  font-family: var(--rs-font-ui);
+  font-size: 0.7rem;
+  color: var(--rs-ivory-muted);
+}
+
+.rs-drawer-footer {
+  margin-top: 18px;
+}
+
+.rs-canvas-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.rs-empty-msg {
+  text-align: center;
+  font-family: var(--rs-font-story);
+  color: var(--rs-ivory-muted);
+  padding: 28px 12px;
+}
+
+@keyframes rsFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------------- Tablet (768px – 1024px) ---------------- */
+
+@media (max-width: 1024px) {
+  .rs-era-track {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 10px;
+    padding: 0 8px;
+  }
+
+  .rs-era-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rs-era-btn {
+    flex: 0 0 132px;
+  }
+
+  .rs-track {
+    height: 490px;
+  }
+
+  .rs-portrait-frame {
+    width: 160px;
+    height: 90px;
+  }
+
+  .rs-event.is-selected .rs-portrait-frame {
+    width: 240px;
+    height: 135px;
+  }
+
+  .rs-detail-overview {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .rs-detail-oval {
+    max-width: 240px;
+    height: 135px;
+  }
+
+  .rs-drawer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------- Mobile: Vertical Royal Scroll (<= 767px) ---------------- */
+
+@media (max-width: 767px) {
+  .rs-page {
+    padding: 12px 8px 24px;
+  }
+
+  .rs-canvas {
+    padding: 24px 14px 20px;
+    outline-offset: -5px;
+  }
+
+  .rs-corner {
+    width: 16px;
+    height: 16px;
+  }
+
+  .rs-corner--tl { top: 9px; left: 9px; }
+  .rs-corner--tr { top: 9px; right: 9px; }
+  .rs-corner--bl { bottom: 9px; left: 9px; }
+  .rs-corner--br { bottom: 9px; right: 9px; }
+
+  .rs-stage {
+    margin: 0;
+  }
+
+  .rs-nav-btn,
+  .rs-curve-svg,
+  .rs-stage-spotlight,
+  .rs-progress-hint {
+    display: none;
+  }
+
+  .rs-viewport {
+    overflow: visible;
+    cursor: auto;
+  }
+
+  .rs-track {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 8px 0 12px 24px;
+    min-width: 0;
+    position: relative;
+  }
+
+  /* Continuous Vertical Gold Royal Scroll Spine */
+  .rs-track::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 16px;
+    bottom: 16px;
+    width: 1.5px;
+    background: linear-gradient(180deg, rgba(198, 161, 91, 0.35), var(--rs-gold), rgba(168, 93, 37, 0.6));
+  }
+
+  .rs-event,
+  .rs-event.is-above,
+  .rs-event.is-below {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    display: flex;
+    align-items: center;
+  }
+
+  .rs-marker {
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+  }
+
+  .rs-event:hover .rs-marker,
+  .rs-event.is-selected .rs-marker {
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+
+  .rs-stem {
+    display: none;
+  }
+
+  .rs-node-card,
+  .rs-event.is-above .rs-node-card,
+  .rs-event.is-below .rs-node-card,
+  .rs-event.is-selected .rs-node-card {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    transform: none;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 14px;
+    padding: 10px 12px;
+    background: rgba(23, 20, 16, 0.72);
+    border: 1px solid rgba(198, 161, 91, 0.18);
+  }
+
+  .rs-event.is-selected .rs-node-card {
+    background: rgba(30, 24, 17, 0.96);
+    border-color: var(--rs-gold);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  .rs-portrait-btn {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .rs-portrait-frame,
+  .rs-event.is-selected .rs-portrait-frame {
+    width: 112px;
+    height: 63px;
+    flex-shrink: 0;
+  }
+
+  .rs-event.is-selected .rs-portrait-frame {
+    width: 128px;
+    height: 72px;
+  }
+
+  .rs-node-caption {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .rs-node-brief {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .rs-detail-overview {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .rs-detail-meta,
+  .rs-detail-actions {
+    justify-content: center;
+  }
+
+  .rs-detail-stepper {
+    margin-left: 0;
+  }
+
+  .rs-progress-footer {
+    padding: 10px 4px 0;
+  }
+
+  .rs-progress-meta {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-event,
+  .rs-node-card,
+  .rs-portrait-frame,
+  .rs-marker,
+  .rs-progress-fill,
+  .rs-detail-overview {
+    transition: none !important;
+  }
+  .rs-event.is-selected .rs-node-brief {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,30 @@
+<div class="admin-header">
+  <div>
+    <span class="eyebrow">{{ t('admin.studio_eyebrow') }}</span>
+    <h1 style="margin: 0;">{{ t('admin.studio_title') }}</h1>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+    <a href="{{ url_for('public.models_exhibition') }}" class="btn-secondary">{{ t('admin.view_3d') }}</a>
+    <a href="{{ url_for('public.home') }}" class="btn-tool">{{ t('admin.public_home') }}</a>
+    <form method="post" action="{{ url_for('admin.logout') }}" style="margin: 0;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-tool" data-loading-text="{{ t('admin.signing_out') }}">{{ t('admin.sign_out') }}</button>
+    </form>
+  </div>
+</div>
+
+<nav class="admin-tabs" aria-label="{{ t('admin.studio_title') }}">
+  <a href="{{ url_for('admin.dashboard') }}" class="admin-tab {% if active_tab == 'weapons' %}active{% endif %}">{{ t('admin.tab_weapons') }}</a>
+  <a href="{{ url_for('admin.ai_generator_page') }}" class="admin-tab {% if active_tab == 'ai_generator' %}active{% endif %}">{{ t('admin.tab_ai_generator') }}</a>
+  <a href="{{ url_for('admin.ai3d_dashboard') }}" class="admin-tab {% if active_tab == 'ai3d' %}active{% endif %}">{{ t('admin.tab_ai3d') }}</a>
+  <a href="{{ url_for('admin.list_warriors') }}" class="admin-tab {% if active_tab == 'warriors' %}active{% endif %}">{{ t('admin.tab_warriors') }}</a>
+  <a href="{{ url_for('admin.list_forts') }}" class="admin-tab {% if active_tab == 'forts' %}active{% endif %}">{{ t('admin.tab_forts') }}</a>
+  <a href="{{ url_for('admin.list_battles') }}" class="admin-tab {% if active_tab == 'battles' %}active{% endif %}">{{ t('admin.tab_battles') }}</a>
+  <a href="{{ url_for('admin.list_chapters') }}" class="admin-tab {% if active_tab == 'chapters' %}active{% endif %}">{{ t('admin.tab_chapters') }}</a>
+  <a href="{{ url_for('admin.list_timeline') }}" class="admin-tab {% if active_tab == 'timeline' %}active{% endif %}">{{ t('admin.tab_timeline') }}</a>
+  <a href="{{ url_for('admin.list_locations') }}" class="admin-tab {% if active_tab == 'locations' %}active{% endif %}">{{ t('admin.tab_locations') }}</a>
+  <a href="{{ url_for('admin.list_topics') }}" class="admin-tab {% if active_tab == 'topics' %}active{% endif %}">{{ t('admin.tab_topics') }}</a>
+  <a href="{{ url_for('admin.list_documents') }}" class="admin-tab {% if active_tab == 'documents' %}active{% endif %}">{{ t('admin.tab_documents') }}</a>
+  <a href="{{ url_for('admin.list_media') }}" class="admin-tab {% if active_tab == 'media' %}active{% endif %}">{{ t('admin.tab_media') }}</a>
+  <a href="{{ url_for('admin.security_settings') }}" class="admin-tab {% if active_tab == 'security' %}active{% endif %}">{{ t('admin.tab_security') }}</a>
+</nav>

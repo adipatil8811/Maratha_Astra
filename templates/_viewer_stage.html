@@ -1,0 +1,151 @@
+{# Reusable interactive 3D specimen container supporting Sketchfab embeds, local GLB/GLTF, and approved AI-reconstructed GLB #}
+{# Falls back cleanly to original museum photography when no 3D model is available (no broken viewer chrome). #}
+{% set method = artifact.active_render_method %}
+{% set glb_rel = artifact.available_glb_path %}
+{% set glb_src = url_for('static', filename=glb_rel) if glb_rel else '' %}
+{% set sf_src = artifact.sketchfab_embed_url or '' %}
+{% set is_glb_method = method in ['local_glb', 'ai_glb'] %}
+{% set is_ai_published = artifact.has_publishable_ai_model %}
+{% set art_name = loc(artifact, 'name') %}
+
+<div class="viewer-shell">
+  {% if method == 'none' %}
+    {% if artifact.primary_photo_path %}
+      <div class="media-weapon-detail">
+        <img src="{{ url_for('static', filename=artifact.primary_photo_path) }}" alt="{{ art_name }}">
+      </div>
+      <div class="viewer-toolbar">
+        <span class="attribution-line">{{ artifact.primary_photo_attribution or t('modal.photo_title') }}</span>
+        <span class="engine-tag">{{ t('viewer.engine_pending') }}</span>
+      </div>
+    {% else %}
+      <div class="artifact-tile-placeholder" style="min-height: 260px;">
+        {{ t('viewer.pending_curation') }}
+      </div>
+    {% endif %}
+  {% else %}
+    <div
+      class="viewer-stage"
+      data-active-method="{{ method }}"
+      data-sketchfab-url="{{ sf_src }}"
+      data-glb-url="{{ glb_src }}"
+      data-is-ai="{{ '1' if is_ai_published else '0' }}"
+      data-title="{{ art_name }}"
+    >
+      <div class="viewer-loading">
+        <div class="loader-ring"></div>
+        <div class="viewer-loading-text">
+          {{ t('viewer.loading') }} <span class="viewer-progress"></span>
+        </div>
+      </div>
+
+      {% if is_glb_method %}
+        <div
+          class="glb-stage"
+          data-glb-viewer
+          data-model-url="{{ glb_src }}"
+          data-title="{{ art_name }}"
+        ></div>
+        {% if method == 'ai_glb' and artifact.is_ai_generated %}
+          <div class="ai-disclaimer-pill">
+            {{ t('viewer.ai_badge') }}
+          </div>
+        {% endif %}
+        <div class="viewer-hint-pill">{{ t('viewer.hint') }}</div>
+      {% elif method == 'sketchfab' %}
+        <iframe
+          class="sketchfab-iframe"
+          title="{{ art_name }} — {{ t('brand.title') }}"
+          src="{{ sf_src }}?ui_theme=dark&ui_hint=2&dnt=1"
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          allowfullscreen
+          loading="{{ 'eager' if eager_load|default(false) else 'lazy' }}"
+        ></iframe>
+      {% endif %}
+    </div>
+
+    <div class="viewer-toolbar">
+      <div class="toolbar-group">
+        <button type="button" class="btn-tool" data-action="reset-camera">
+          {{ t('viewer.reset_camera') }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-tool active"
+          data-action="toggle-rotate"
+          data-glb-only
+          style="{% if not is_glb_method %}display: none;{% endif %}"
+        >
+          {{ t('viewer.auto_rotate') }}
+        </button>
+        <button
+          type="button"
+          class="btn-tool"
+          data-action="zoom-in"
+          data-glb-only
+          style="{% if not is_glb_method %}display: none;{% endif %}"
+          aria-label="{{ t('viewer.zoom_in') }}"
+        >
+          {{ t('viewer.zoom_in') }}
+        </button>
+        <button
+          type="button"
+          class="btn-tool"
+          data-action="zoom-out"
+          data-glb-only
+          style="{% if not is_glb_method %}display: none;{% endif %}"
+          aria-label="{{ t('viewer.zoom_out') }}"
+        >
+          {{ t('viewer.zoom_out') }}
+        </button>
+        <button
+          type="button"
+          class="btn-tool"
+          data-action="toggle-wireframe"
+          data-glb-only
+          style="{% if not is_glb_method %}display: none;{% endif %}"
+        >
+          {{ t('viewer.wireframe') }}
+        </button>
+
+        <button type="button" class="btn-tool" data-action="fullscreen" aria-pressed="false">
+          {{ t('viewer.fullscreen') }}
+        </button>
+
+        {% if artifact.has_dual_models %}
+          <button type="button" class="btn-tool" data-action="switch-engine">
+            {% if method == 'sketchfab' %}
+              {% if is_ai_published %}{{ t('viewer.switch_to_ai') }}{% else %}{{ t('viewer.switch_to_local') }}{% endif %}
+            {% else %}
+              {{ t('viewer.switch_to_sketchfab') }}
+            {% endif %}
+          </button>
+        {% endif %}
+
+        {% if show_photo_btn|default(true) and artifact.primary_photo_path %}
+          <button
+            type="button"
+            class="btn-tool"
+            data-action="open-photo-modal"
+            data-photo-src="{{ url_for('static', filename=artifact.primary_photo_path) }}"
+            data-photo-title="{{ art_name }} — {{ t('modal.photo_title') }}"
+            data-photo-attribution="{{ artifact.primary_photo_attribution }}"
+          >
+            {{ t('viewer.archival_photo') }}
+          </button>
+        {% endif %}
+      </div>
+
+      <span class="engine-tag">
+        {% if method == 'ai_glb' %}
+          {{ t('viewer.engine_ai') }}
+        {% elif method == 'local_glb' %}
+          {{ t('viewer.engine_local') }}
+        {% else %}
+          {{ t('viewer.engine_sketchfab') }}
+        {% endif %}
+      </span>
+    </div>
+  {% endif %}
+</div>

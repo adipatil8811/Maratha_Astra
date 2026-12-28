@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('scroll.title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}{{ t('scroll.subtitle') }} — Explore documented milestones of the Maratha Empire from 1630
+to 1818 CE along an interactive curved Royal Scroll Timeline.{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chronicles.css', v=asset_version) }}">
+{% endblock %}
+
+{% block content %}
+<section class="rs-page" id="royal-scroll-page" aria-labelledby="rs-main-heading">
+  <!-- Parchment Manuscript Outer Mat -->
+  <div class="rs-parchment-shell">
+    <div class="rs-canvas">
+      <!-- Subtle Royal Corner Flourishes -->
+      <span class="rs-corner rs-corner--tl" aria-hidden="true"></span>
+      <span class="rs-corner rs-corner--tr" aria-hidden="true"></span>
+      <span class="rs-corner rs-corner--bl" aria-hidden="true"></span>
+      <span class="rs-corner rs-corner--br" aria-hidden="true"></span>
+
+      <!-- Top Royal Header -->
+      <header class="rs-header">
+        <div class="rs-brand-row">
+          <span class="rs-rule-wing" aria-hidden="true"></span>
+          <img class="rs-brand-crest" src="{{ url_for('static', filename='images/branding/brand-crest.png') }}" alt=""
+            width="30" height="30">
+          <span class="rs-brand-name">{{ t('scroll.brand') }}</span>
+          <span class="rs-rule-wing" aria-hidden="true"></span>
+        </div>
+
+        <h1 class="rs-title" id="rs-main-heading">{{ t('scroll.title') }}</h1>
+        <p class="rs-subtitle">{{ t('scroll.subtitle') }}</p>
+
+        <div class="rs-ornament-rule" aria-hidden="true">
+          <span class="rs-ornament-line"></span>
+          <span class="rs-ornament-gem">&#10022;</span>
+          <span class="rs-ornament-line"></span>
+        </div>
+      </header>
+
+      <!-- Thin Royal Gold Horizontal Era Indicator -->
+      <nav class="rs-era-bar" aria-label="{{ t('scroll.era_nav_label') }}">
+        <div class="rs-era-baseline" aria-hidden="true"></div>
+        <div class="rs-era-track" role="tablist">
+          {% for ch in chapters %}
+          <button type="button"
+            class="rs-era-btn{% if default_event and default_event.period_slug == ch.slug %} is-active{% endif %}"
+            data-rs-era="{{ ch.slug }}" data-first-event="{{ ch.first_event_id or '' }}" role="tab"
+            aria-selected="{{ 'true' if (default_event and default_event.period_slug == ch.slug) else 'false' }}">
+            <span class="rs-era-pip" aria-hidden="true"></span>
+            <span class="rs-era-range">{{ ch.date_range|replace(' CE', '')|replace(' इ.स.', '') }}</span>
+            <span class="rs-era-name">{{ ch.name }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </nav>
+
+      <!-- Main Curved Horizontal Royal Scroll Stage (Vertical Scroll on Mobile) -->
+      <div class="rs-stage">
+        <button type="button" class="rs-nav-btn rs-nav-btn--prev" id="rs-prev-btn"
+          aria-label="{{ t('scroll.prev_event') }}" title="{{ t('scroll.prev_event') }}">&#10094;</button>
+
+        <button type="button" class="rs-nav-btn rs-nav-btn--next" id="rs-next-btn"
+          aria-label="{{ t('scroll.next_event') }}" title="{{ t('scroll.next_event') }}">&#10095;</button>
+
+        <div class="rs-stage-spotlight" aria-hidden="true"></div>
+
+        <div class="rs-viewport" id="rs-viewport" tabindex="0" role="region"
+          aria-label="{{ t('scroll.aria_scroll_region') }}">
+          <div class="rs-track" id="rs-track">
+            <!-- Dynamic flowing curved gold SVG timeline generated accurately through all markers -->
+            <svg class="rs-curve-svg" id="rs-curve-svg" aria-hidden="true" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="rsGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#96713E" stop-opacity="0.35" />
+                  <stop offset="18%" stop-color="#C6A15B" stop-opacity="0.88" />
+                  <stop offset="82%" stop-color="#C6A15B" stop-opacity="0.88" />
+                  <stop offset="100%" stop-color="#96713E" stop-opacity="0.35" />
+                </linearGradient>
+                <linearGradient id="rsProgressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#A85D25" />
+                  <stop offset="65%" stop-color="#C6A15B" />
+                  <stop offset="100%" stop-color="#E8DCC5" />
+                </linearGradient>
+              </defs>
+              <path id="rs-curve-echo" class="rs-curve-echo" d="" />
+              <path id="rs-curve-base" class="rs-curve-base" d="" />
+              <path id="rs-curve-progress" class="rs-curve-progress" d="" />
+            </svg>
+
+            {% for ev in timeline_payload %}
+            {% set is_above = loop.index0 % 2 == 0 %}
+            {% set is_selected = (default_event_id is not none and ev.id == default_event_id) or (default_event_id is
+            none and loop.first) %}
+            <article
+              class="rs-event{% if is_above %} is-above{% else %} is-below{% endif %}{% if is_selected %} is-selected{% endif %}{% if ev.is_pre_context %} is-prelude{% endif %}"
+              data-rs-event-id="{{ ev.id }}" data-rs-index="{{ loop.index0 }}" data-rs-era="{{ ev.period_slug }}"
+              data-rs-year="{{ ev.year }}">
+              <button type="button" class="rs-marker" data-select-event="{{ ev.id }}"
+                aria-label="{{ ev.date_display }} — {{ ev.title }}"
+                aria-pressed="{{ 'true' if is_selected else 'false' }}">
+                <span class="rs-marker-core" aria-hidden="true"></span>
+              </button>
+
+              <span class="rs-stem" aria-hidden="true"></span>
+
+              <div class="rs-node-card">
+                <button type="button" class="rs-portrait-btn" data-select-event="{{ ev.id }}"
+                  aria-label="{{ ev.date_display }} — {{ ev.title }}">
+                  <span
+                    class="rs-portrait-frame rs-media-frame{% if ev.portrait_kind == 'portrait' %} is-royal-portrait{% elif ev.portrait_kind == 'placeholder' %} is-placeholder{% else %} is-archival-scene{% endif %}">
+                    {% if ev.portrait_url %}
+                    <img src="{{ ev.portrait_url }}" alt="{{ ev.portrait_subject }}" width="320" height="180"
+                      style="object-position: {{ ev.portrait_position }};"
+                      loading="{{ 'eager' if is_selected else 'lazy' }}" decoding="async">
+                    {% else %}
+                    <span class="rs-placeholder-mat" aria-hidden="true">
+                      <span class="rs-placeholder-ornament">&#10022;</span>
+                      <span class="rs-placeholder-initial">{{ ev.monogram }}</span>
+                      <span class="rs-placeholder-line"></span>
+                    </span>
+                    {% endif %}
+                  </span>
+                </button>
+
+                <div class="rs-node-caption">
+                  <span class="rs-node-year">
+                    {{ ev.date_display }}
+                    {% if ev.is_approx %}<span class="rs-approx-mark"
+                      title="{{ t('chronicles.approx_badge') }}">~</span>{% endif %}
+                  </span>
+                  <h2 class="rs-node-title">{{ ev.title }}</h2>
+                  {% if ev.portrait_kind == 'portrait' and ev.portrait_subject %}
+                  <span class="rs-node-subject">{{ ev.portrait_subject }}</span>
+                  {% elif ev.location_name %}
+                  <span class="rs-node-subject">{{ ev.location_name }}</span>
+                  {% endif %}
+                  <p class="rs-node-brief">{{ ev.summary }}</p>
+                </div>
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Progress Indicator Strip -->
+        <div class="rs-progress-footer">
+          <div class="rs-progress-meta">
+            <span class="rs-progress-era" id="rs-active-era-label">
+              {% if default_event %}{{ default_event.period_full }}{% endif %}
+            </span>
+            <span class="rs-progress-count" id="rs-progress-count">
+              {% if timeline_payload %}
+              {{ t('scroll.progress_label', current=1, total=timeline_payload|length) }}
+              {% endif %}
+            </span>
+          </div>
+          <div class="rs-progress-rail" aria-hidden="true">
+            <div class="rs-progress-fill" id="rs-progress-fill"></div>
+          </div>
+          <div class="rs-progress-hint">{{ t('scroll.drag_hint') }}</div>
+        </div>
+      </div>
+
+      <!-- Refined Historical Information Panel (below scroll inside royal frame) -->
+      {% set active_ev = default_event or (timeline_payload[0] if timeline_payload else None) %}
+      <section class="rs-detail-panel" id="rs-detail-panel" aria-live="polite">
+        {% if active_ev %}
+        <div class="rs-detail-overview" id="rs-detail-overview">
+          <div class="rs-detail-media-wrap" id="rs-detail-media-wrap">
+            <div
+              class="rs-detail-oval rs-media-frame{% if active_ev.portrait_kind == 'placeholder' %} is-placeholder{% endif %}"
+              id="rs-detail-oval">
+              {% if active_ev.portrait_url %}
+              <img id="rs-detail-img" src="{{ active_ev.portrait_url }}" alt="{{ active_ev.portrait_subject }}"
+                width="320" height="180" style="object-position: {{ active_ev.portrait_position }};" loading="eager"
+                decoding="async">
+              {% else %}
+              <span class="rs-placeholder-mat" id="rs-detail-placeholder">
+                <span class="rs-placeholder-ornament">&#10022;</span>
+                <span class="rs-placeholder-initial">{{ active_ev.monogram }}</span>
+              </span>
+              {% endif %}
+            </div>
+            <span class="rs-detail-auth" id="rs-detail-auth">{{ active_ev.portrait_auth }}</span>
+          </div>
+
+          <div class="rs-detail-copy">
+            <div class="rs-detail-meta">
+              <span class="rs-detail-date" id="rs-detail-date">{{ active_ev.date_display }}</span>
+              <span class="rs-detail-badge" id="rs-detail-certainty">
+                {% if active_ev.is_approx %}{{ t('chronicles.approx_badge') }} &middot; {% endif %}{{
+                active_ev.certainty_level }}
+              </span>
+              <span class="rs-detail-era-pill" id="rs-detail-era">{{ active_ev.period_name }}</span>
+            </div>
+
+            <h2 class="rs-detail-title" id="rs-detail-title">{{ active_ev.title }}</h2>
+            <p class="rs-detail-subject" id="rs-detail-subject">
+              {% if active_ev.portrait_kind == 'portrait' and active_ev.portrait_subject %}
+              {{ active_ev.portrait_subject }}{% if active_ev.location_name %} &middot; {{ active_ev.location_name }}{%
+              endif %}
+              {% elif active_ev.location_name %}
+              {{ active_ev.location_name }}
+              {% endif %}
+            </p>
+            <p class="rs-detail-summary" id="rs-detail-summary">{{ active_ev.summary }}</p>
+
+            <div class="rs-detail-actions">
+              <button type="button" id="rs-learn-more-btn" class="rs-btn-gold btn-disclosure"
+                data-disclosure-toggle="rs-event-details" data-label-open="{{ t('common.learn_more') }}"
+                data-label-close="{{ t('common.close_details') }}" aria-expanded="false"
+                aria-controls="rs-event-details">{{ t('common.learn_more') }}</button>
+
+              <a id="rs-dossier-link" href="{{ active_ev.learn_more_url or '#' }}" class="rs-btn-ghost" {% if not
+                active_ev.learn_more_url %}hidden{% endif %}>{{ t('scroll.open_dossier') }}</a>
+
+              <div class="rs-detail-stepper">
+                <button type="button" class="rs-step-btn" id="rs-panel-prev">{{ t('common.previous') }}</button>
+                <button type="button" class="rs-step-btn" id="rs-panel-next">{{ t('common.next') }}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progressive Disclosure Archive Drawer -->
+        <div id="rs-event-details" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+          <div class="disclosure-panel-inner">
+            <div class="disclosure-panel-body disclosure-panel-body--inline rs-drawer-body">
+              <div class="rs-drawer-grid">
+                <div class="rs-drawer-col">
+                  <h3>{{ t('scroll.details_label') }}</h3>
+                  <p id="rs-drawer-explanation">{{ active_ev.detailed_description }}</p>
+
+                  <div id="rs-drawer-sig-wrap" {% if not active_ev.significance %} hidden{% endif %}>
+                    <h3>{{ t('scroll.significance_label') }}</h3>
+                    <p id="rs-drawer-significance">{{ active_ev.significance }}</p>
+                  </div>
+
+                  <div id="rs-drawer-sources-wrap" {% if not active_ev.references %} hidden{% endif %}>
+                    <h3>{{ t('chronicles.modal_sources') }}</h3>
+                    <ul class="rs-drawer-sources" id="rs-drawer-sources">
+                      {% for ref in active_ev.references %}
+                      <li>{{ ref.title }}{% if ref.citation %} — {{ ref.citation }}{% endif %}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="rs-drawer-col">
+                  <div id="rs-drawer-people-wrap" {% if not active_ev.warrior %} hidden{% endif %}>
+                    <h3>{{ t('scroll.related_personalities') }}</h3>
+                    <div class="related-chips" id="rs-drawer-people">
+                      {% if active_ev.warrior %}
+                      <a href="{{ active_ev.warrior.url }}" class="related-chip">{{ active_ev.warrior.name }} &rarr;</a>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <div id="rs-drawer-places-wrap" {% if not active_ev.fort and not active_ev.battle %} hidden{% endif %}>
+                    <h3>{{ t('scroll.related_locations') }}</h3>
+                    <div class="related-chips" id="rs-drawer-places">
+                      {% if active_ev.fort %}
+                      <a href="{{ active_ev.fort.url }}" class="related-chip">{{ t('timeline.fort') }} {{
+                        active_ev.fort.name }} &rarr;</a>
+                      {% endif %}
+                      {% if active_ev.battle %}
+                      <a href="{{ active_ev.battle.url }}" class="related-chip">{{ t('timeline.campaign') }} {{
+                        active_ev.battle.name }} &rarr;</a>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <div id="rs-drawer-gallery-wrap" {% if not active_ev.gallery %} hidden{% endif %}>
+                    <h3>{{ t('scroll.archival_gallery') }}</h3>
+                    <div class="rs-drawer-gallery" id="rs-drawer-gallery">
+                      {% for g in active_ev.gallery %}
+                      <figure class="rs-gallery-item">
+                        <span class="rs-media-frame rs-gallery-media-frame">
+                          <img src="{{ g.url }}" alt="{{ g.caption }}" width="320" height="180"
+                            style="object-position: {{ g.object_position }};" loading="lazy" decoding="async">
+                        </span>
+                        <figcaption>
+                          <span>{{ g.caption }}</span>
+                          {% if g.attribution %}<small>{{ g.attribution }}</small>{% endif %}
+                        </figcaption>
+                      </figure>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="disclosure-footer rs-drawer-footer">
+                <button type="button" class="btn-tool" data-disclosure-close="rs-event-details">{{
+                  t('common.back_to_overview') }}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <p class="rs-empty-msg">{{ t('scroll.empty_era') }}</p>
+        {% endif %}
+      </section>
+
+      <!-- Bottom Royal Rule -->
+      <footer class="rs-canvas-footer" aria-hidden="true">
+        <span class="rs-ornament-line"></span>
+        <span class="rs-ornament-gem">&#10022;</span>
+        <span class="rs-ornament-line"></span>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="rs-events-data">{{ timeline_payload|tojson }}</script>
+<script type="application/json" id="rs-eras-data">{{ chapters_payload|tojson }}</script>
+<script type="application/json"
+  id="rs-meta-data">{{ {"default_event_id": default_event_id}|tojson }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/timeline.js', v=asset_version) }}"></script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% from "_filter_bar.html" import render_filter_system %}
+
+{% block title %}{{ t('models.title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}{{ t('models.subtitle') }}{% endblock %}
+
+{% block content %}
+  <header class="exhibition-header">
+    <div class="container">
+      <span class="eyebrow">{{ t('models.eyebrow') }}</span>
+      <h1>{{ t('models.title') }}</h1>
+      <p class="subtitle">
+        {{ t('models.subtitle') }}
+      </p>
+      <div class="gold-divider"></div>
+
+      <div style="margin-top: 14px;">
+        <button
+          type="button"
+          class="btn-tool btn-disclosure"
+          data-disclosure-toggle="models-provenance-note"
+          data-label-open="{{ t('models.provenance_label')|replace(':', '') }}"
+          data-label-close="{{ t('common.close_details') }}"
+          aria-expanded="false"
+          aria-controls="models-provenance-note"
+        >{{ t('models.provenance_label')|replace(':', '') }}</button>
+      </div>
+      <div id="models-provenance-note" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+        <div class="disclosure-panel-inner">
+          <div class="provenance-note" style="margin-top: 14px;">
+            <strong style="color: var(--gold-bright);">{{ t('models.provenance_label') }}</strong>
+            {{ t('models.provenance_body') }}
+            <div style="margin-top: 10px; font-size: 0.82rem; color: var(--ivory-soft);">
+              <strong style="color: var(--gold-primary);">{{ t_val('Maratha-Associated Arms') }}</strong> &middot;
+              <strong style="color: var(--bronze-light);">{{ t_val('Broader Indian Arms (Used in Maratha History)') }}</strong>
+            </div>
+            <div class="disclosure-footer" style="margin-top: 12px; padding-top: 10px;">
+              <button type="button" class="btn-tool" data-disclosure-close="models-provenance-note">{{ t('common.back_to_overview') }}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="container container-narrow">
+    {% set weapon_pills = [
+      {'label': t('filter.all_exhibits'), 'href': url_for('public.models_exhibition', q=search_q or None), 'active': not selected_category and not selected_origin},
+      {'label': t('filter.maratha_associated'), 'href': url_for('public.models_exhibition', origin=None if selected_origin == 'maratha' else 'maratha', category=selected_category or None, q=search_q or None), 'active': selected_origin == 'maratha'},
+      {'label': t('filter.broader_indian'), 'href': url_for('public.models_exhibition', origin=None if selected_origin == 'broader' else 'broader', category=selected_category or None, q=search_q or None), 'active': selected_origin == 'broader'}
+    ] %}
+    {% for cat in categories %}
+      {% set _ = weapon_pills.append({
+        'label': t_val(cat),
+        'href': url_for('public.models_exhibition', category=None if selected_category == cat else cat, origin=selected_origin or None, q=search_q or None),
+        'active': selected_category == cat
+      }) %}
+    {% endfor %}
+
+    {% set active_filters = [] %}
+    {% if selected_origin %}
+      {% set _ = active_filters.append({
+        'label': t('filter.provenance_prefix') ~ ': ' ~ (t('filter.maratha_associated') if selected_origin == 'maratha' else t('filter.broader_indian')),
+        'clear_href': url_for('public.models_exhibition', category=selected_category or None, q=search_q or None)
+      }) %}
+    {% endif %}
+    {% if selected_category %}
+      {% set _ = active_filters.append({
+        'label': t('filter.category_prefix') ~ ': ' ~ t_val(selected_category),
+        'clear_href': url_for('public.models_exhibition', origin=selected_origin or None, q=search_q or None)
+      }) %}
+    {% endif %}
+    {% if search_q %}
+      {% set _ = active_filters.append({
+        'label': t('filter.search_prefix') ~ ': "' ~ search_q ~ '"',
+        'clear_href': url_for('public.models_exhibition', origin=selected_origin or None, category=selected_category or None)
+      }) %}
+    {% endif %}
+
+    {% call render_filter_system(
+      panel_id='models-filter-panel',
+      page_key='models',
+      reset_url=url_for('public.models_exhibition'),
+      search_action=url_for('public.models_exhibition'),
+      search_q=search_q,
+      search_placeholder=t('models.search_placeholder'),
+      search_aria_label=t('models.search_placeholder'),
+      pill_groups=[{
+        'label': t('filter.provenance_and_cats'),
+        'aria_label': t('filter.provenance_and_cats'),
+        'pills': weapon_pills
+      }],
+      hidden_params=[('category', selected_category), ('origin', selected_origin)],
+      active_filters=active_filters,
+      total_results=artifacts|length,
+      item_label=t('common.noun_exhibits')
+    ) %}
+      <div class="layout-toggle-group" role="group" aria-label="Exhibition layout mode">
+        <button type="button" class="layout-btn active" data-layout-mode="showcase" aria-pressed="true">{{ t('models.layout_showcase') }}</button>
+        <button type="button" class="layout-btn" data-layout-mode="grid" aria-pressed="false">{{ t('models.layout_grid') }}</button>
+      </div>
+    {% endcall %}
+
+    {% if not artifacts %}
+      <div class="exhibit-card" style="padding: 48px 24px; text-align: center; margin: 30px 0 70px;">
+        <h2>{{ t('models.empty_title') }}</h2>
+        <p style="color: var(--ivory-soft);">{{ t('models.empty_desc') }}</p>
+        <a href="{{ url_for('public.models_exhibition') }}" class="btn-secondary">{{ t('filter.clear') }}</a>
+      </div>
+    {% else %}
+      <div id="exhibition-list" class="exhibition-list">
+        {% for artifact in artifacts %}
+          {% set eager_load = loop.index <= 3 %}
+          <article class="exhibit-card" id="exhibit-{{ artifact.slug }}">
+            <div class="exhibit-top">
+              <div>
+                <span class="card-kicker">{{ t_val(artifact.category) }}</span>
+                <h2 class="exhibit-title">{{ loc(artifact, 'name') }}</h2>
+              </div>
+              <div class="exhibit-era">
+                <div>{{ loc(artifact, 'era') }}</div>
+              </div>
+            </div>
+
+            {% include "_viewer_stage.html" %}
+
+            <div class="exhibit-body">
+              <div class="exhibit-footer exhibit-footer--actions">
+                <a href="{{ url_for('public.artifact_detail', slug=artifact.slug) }}" class="btn-secondary">
+                  {{ t('common.read_more') }}
+                </a>
+                <a href="{{ url_for('public.artifact_3d_viewer', slug=artifact.slug) }}" class="btn-primary" data-open-weapon-3d="{{ artifact.id }}" data-weapon-slug="{{ artifact.slug }}">
+                  {{ t('common.open_3d_model') }}
+                </a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

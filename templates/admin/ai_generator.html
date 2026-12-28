@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('admin.tab_ai_generator') }} | {{ t('admin.studio_title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+  <div class="container">
+    {% set active_tab = 'ai_generator' %}
+    {% include "admin/_admin_nav.html" %}
+
+    <div class="admin-header" style="padding-top: 8px; border-bottom: none;">
+      <div>
+        <span class="eyebrow">Real AI Geometry Pipeline &middot; GLB Reconstruction</span>
+        <h2 style="margin: 0; font-size: 1.75rem;">AI 3D Model Generator</h2>
+        <p style="margin: 6px 0 0; font-size: 0.92rem; color: var(--ivory-soft); max-width: 720px;">
+          Upload authentic photographs of historical Maratha weapons, generate real textured GLB geometry via Meshy AI or Tripo AI, inspect interactively in Three.js, then save as draft or approve &amp; publish directly to the public 3D Weapon Viewer.
+        </p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ url_for('admin.ai3d_dashboard') }}" class="btn-secondary">Bulk Conversion Queue</a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn-tool">Weapons Catalog</a>
+      </div>
+    </div>
+
+    <!-- Provider Configuration Status (Zero Secrets Exposed) -->
+    <div class="ai3d-provider-row" style="margin-bottom: 22px;">
+      {% for p in ai_providers %}
+        <div class="ai3d-provider-chip {% if p.configured %}is-ready{% endif %}">
+          <strong>{{ p.label }}</strong>
+          <span>{{ 'API Key Configured — Ready' if p.configured else 'Not Configured — Add ' ~ p.env_var ~ ' to .env' }}</span>
+          <small>{{ p.pricing_hint }} &middot; Official Multi-View limit: up to 4 angles/call</small>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Main Generator Studio -->
+    <section
+      class="ai3d-studio-card aigen-shell"
+      data-ai-generator
+      data-validate-url="{{ url_for('admin.ai_generator_validate_images') }}"
+      data-upload-url="{{ url_for('admin.ai_generator_upload') }}"
+      data-models-url="{{ url_for('admin.ai_generator_models_api') }}"
+      data-max-mb="{{ max_image_mb }}"
+    >
+      <form id="aigen-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Step 1: Generation Mode Selector -->
+        <div class="aigen-step-head">
+          <span class="eyebrow">Step 1</span>
+          <h3>Select Generation Mode</h3>
+        </div>
+
+        <div class="aigen-mode-grid" role="radiogroup" aria-label="AI 3D Generation Mode">
+          <label class="aigen-mode-card is-active" data-mode-card="single">
+            <input type="radio" name="mode" value="single" checked>
+            <div>
+              <strong>Mode A &middot; Single Image to 3D</strong>
+              <p>Upload 1 clear front weapon photograph. Fastest turnaround for quick silhouettes and archival artifacts.</p>
+            </div>
+          </label>
+          <label class="aigen-mode-card" data-mode-card="multiview">
+            <input type="radio" name="mode" value="multiview">
+            <div>
+              <strong>Mode B &middot; Multi-Image to 3D (4–6 Views)</strong>
+              <p>Upload front, back, left, right, top &amp; close-up views for richer hilt, blade &amp; guard detail. All views are archived; top 4 primary angles are submitted per provider API spec.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Step 2: Weapon Record Metadata -->
+        <div class="aigen-step-head" style="margin-top: 26px;">
+          <span class="eyebrow">Step 2</span>
+          <h3>Weapon Details &amp; Exhibit Binding</h3>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="aigen-existing-weapon">Target Weapon Exhibit</label>
+            <select id="aigen-existing-weapon" name="artifact_id">
+              <option value="">+ Create New Weapon Exhibit</option>
+              {% for wa in all_artifacts %}
+                <option
+                  value="{{ wa.id }}"
+                  data-name="{{ wa.name }}"
+                  data-category="{{ wa.category }}"
+                  data-origin="{{ wa.origin_classification }}"
+                  data-desc="{{ wa.short_description }}"
+                >
+                  {{ wa.name }} ({{ wa.category }}) — {{ wa.active_render_method|upper }}
+                </option>
+              {% endfor %}
+            </select>
+            <span class="form-hint">Choose an existing weapon to attach a new 3D model without creating duplicate records, or leave blank to create a new weapon entry.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="aigen-weapon-name">Weapon Name *</label>
+            <input id="aigen-weapon-name" name="name" type="text" placeholder="e.g., Bhawani Talwar or Peshkabz Dagger" required>
+          </div>
+
+          <div class="form-field">
+            <label for="aigen-category">Weapon Category</label>
+            <select id="aigen-category" name="category">
+              {% for cat in category_choices %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="aigen-origin">Heritage Classification</label>
+            <select id="aigen-origin" name="origin_classification">
+              {% for orig in origin_choices %}
+                <option value="{{ orig }}">{{ orig }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="aigen-provider">AI Image-to-3D Provider</label>
+            <select id="aigen-provider" name="ai_provider">
+              {% for p in ai_providers %}
+                <option value="{{ p.name }}" {% if p.name == default_provider %}selected{% endif %}>
+                  {{ p.label }}{% if not p.configured %} (not configured){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field full">
+            <label for="aigen-description">Historical Description *</label>
+            <textarea id="aigen-description" name="short_description" placeholder="Concise historical provenance, period, materials, and battlefield significance..."></textarea>
+          </div>
+        </div>
+
+        <!-- Step 3: Drag-and-Drop Multi-Angle Image Upload -->
+        <div class="aigen-step-head" style="margin-top: 26px;">
+          <span class="eyebrow">Step 3</span>
+          <h3>Upload Weapon Photographs (JPG, JPEG, PNG, WebP)</h3>
+        </div>
+
+        <div class="aigen-dropzone" id="aigen-dropzone" tabindex="0" role="button" aria-label="Upload weapon photographs by dragging files or clicking to browse">
+          <div class="aigen-dropzone-inner">
+            <div class="aigen-drop-title">Drag &amp; Drop Weapon Photographs Here</div>
+            <div class="aigen-drop-sub" id="aigen-drop-hint">Mode A: 1 clear front photograph (max {{ max_image_mb }} MB).</div>
+            <span class="btn-tool" style="margin-top: 10px;">Browse Files</span>
+          </div>
+          <input id="aigen-file-input" type="file" accept=".jpg,.jpeg,.png,.webp" hidden>
+        </div>
+
+        <div class="aigen-note-box" id="aigen-validation-banner" hidden></div>
+        <div class="aigen-preview-grid" id="aigen-image-list"></div>
+
+        <!-- Step 4: Generation Settings & Action -->
+        <div class="aigen-step-head" style="margin-top: 26px;">
+          <span class="eyebrow">Step 4</span>
+          <h3>Generation Options &amp; Submit</h3>
+        </div>
+
+        <div class="form-grid" style="align-items: center;">
+          <div class="form-field">
+            <label for="aigen-quality">Geometry Detail</label>
+            <select id="aigen-quality" name="ai_geometry_quality">
+              <option value="standard">Standard (Balanced credits &amp; speed)</option>
+              <option value="detailed">Detailed (Higher mesh density)</option>
+            </select>
+          </div>
+          <div class="form-field" style="justify-content: center; padding-top: 16px;">
+            <label style="display: flex; align-items: center; gap: 8px; text-transform: none; font-family: var(--font-ui); font-size: 0.9rem;">
+              <input type="checkbox" id="aigen-pbr" name="ai_enable_pbr" checked>
+              Preserve PBR Metallic / Roughness Textures
+            </label>
+          </div>
+        </div>
+
+        <div class="aigen-submit-row">
+          <button type="submit" class="btn-primary" id="aigen-generate-btn">Generate 3D Model</button>
+          <span class="form-hint">Runs asynchronously via Flask background job. Existing published models are never replaced before admin approval.</span>
+        </div>
+      </form>
+
+      <!-- Live Job Progress & Interactive Three.js Preview -->
+      <div class="aigen-workspace" id="aigen-workspace" hidden>
+        <div class="ai3d-studio-head" style="margin-bottom: 12px;">
+          <div>
+            <span class="eyebrow">Interactive Staging &amp; Review</span>
+            <h3 id="aigen-ws-title" style="margin: 0;">Generated 3D Specimen</h3>
+          </div>
+          <span class="ai3d-status-pill is-none" id="aigen-ws-pill">Pending</span>
+        </div>
+
+        <p id="aigen-ws-text" style="margin: 0 0 12px; font-size: 0.9rem; color: var(--ivory-soft);"></p>
+        <div class="ai3d-progress-track" id="aigen-ws-track" hidden>
+          <div class="ai3d-progress-fill" id="aigen-ws-fill" style="width: 5%;"></div>
+        </div>
+        <div class="ai3d-error-box" id="aigen-ws-error" hidden></div>
+
+        <div class="ai3d-meta-grid" id="aigen-ws-meta" hidden>
+          <div><dt>Provider</dt><dd id="aigen-meta-provider">—</dd></div>
+          <div><dt>Task ID</dt><dd><code id="aigen-meta-task">—</code></dd></div>
+          <div><dt>Format / Size</dt><dd id="aigen-meta-size">—</dd></div>
+          <div><dt>Mesh Geometry</dt><dd id="aigen-meta-mesh">—</dd></div>
+        </div>
+
+        <div id="aigen-ws-viewer-wrap" hidden>
+          <div class="viewer-shell">
+            <div class="viewer-stage" id="aigen-ws-stage" data-active-method="ai_glb" style="height: 440px;"></div>
+            <div class="viewer-toolbar">
+              <div class="toolbar-group">
+                <button type="button" class="btn-tool" data-action="reset-camera">{{ t('viewer.reset_camera') }}</button>
+                <button type="button" class="btn-tool active" data-action="toggle-rotate" data-glb-only>{{ t('viewer.auto_rotate') }}</button>
+                <button type="button" class="btn-tool" data-action="zoom-in" data-glb-only>{{ t('viewer.zoom_in') }}</button>
+                <button type="button" class="btn-tool" data-action="zoom-out" data-glb-only>{{ t('viewer.zoom_out') }}</button>
+                <button type="button" class="btn-tool" data-action="toggle-wireframe" data-glb-only>{{ t('viewer.wireframe') }}</button>
+                <button type="button" class="btn-tool" data-action="fullscreen">{{ t('viewer.fullscreen') }}</button>
+              </div>
+              <span class="engine-tag">Three.js Staging Preview</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai3d-review-actions" id="aigen-ws-actions">
+          <button type="button" class="btn-tool" id="aigen-btn-regenerate" hidden>Regenerate</button>
+          <button type="button" class="btn-secondary" id="aigen-btn-draft" hidden>Save as Draft</button>
+          <button type="button" class="btn-primary" id="aigen-btn-publish" hidden>Approve &amp; Publish</button>
+          <a id="aigen-btn-public" class="btn-tool" href="#" hidden>Open Public 3D Viewer &rarr;</a>
+          <a id="aigen-btn-edit" class="btn-tool" href="#" hidden>Open Full Review Studio</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Management Section (6 Required Status Buckets) -->
+    <section class="ai3d-studio-card" style="margin-top: 28px;" data-aigen-management>
+      <div class="ai3d-studio-head">
+        <div>
+          <span class="eyebrow">Curation Queue &amp; Lifecycle</span>
+          <h2 style="margin: 0; font-size: 1.4rem;">Model Management</h2>
+        </div>
+        <button type="button" class="btn-tool" id="aigen-refresh-models">Refresh Status</button>
+      </div>
+
+      <div class="aigen-bucket-tabs" role="tablist" aria-label="Model Status Categories">
+        <button type="button" class="admin-tab active" role="tab" data-bucket-tab="pending" aria-selected="true">Pending Models (<span data-bucket-count="pending">{{ buckets.pending|length }}</span>)</button>
+        <button type="button" class="admin-tab" role="tab" data-bucket-tab="generating" aria-selected="false">Generating Models (<span data-bucket-count="generating">{{ buckets.generating|length }}</span>)</button>
+        <button type="button" class="admin-tab" role="tab" data-bucket-tab="completed" aria-selected="false">Completed Models (<span data-bucket-count="completed">{{ buckets.completed|length }}</span>)</button>
+        <button type="button" class="admin-tab" role="tab" data-bucket-tab="published" aria-selected="false">Published Models (<span data-bucket-count="published">{{ buckets.published|length }}</span>)</button>
+        <button type="button" class="admin-tab" role="tab" data-bucket-tab="failed" aria-selected="false">Failed Generations (<span data-bucket-count="failed">{{ buckets.failed|length }}</span>)</button>
+        <button type="button" class="admin-tab" role="tab" data-bucket-tab="draft" aria-selected="false">Draft Models (<span data-bucket-count="draft">{{ buckets.draft|length }}</span>)</button>
+      </div>
+
+      {% for bkey in ['pending', 'generating', 'completed', 'published', 'failed', 'draft'] %}
+        <div class="aigen-bucket-panel" data-bucket-panel="{{ bkey }}" {% if bkey != 'pending' %}hidden{% endif %}>
+          {% set rows = buckets[bkey] %}
+          {% if not rows %}
+            <p class="aigen-empty-msg">No models currently in this queue.</p>
+          {% else %}
+            <div class="admin-table-wrap" style="margin-bottom: 0;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Weapon</th>
+                    <th>Provider / Mode</th>
+                    <th>Task ID / Mesh</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in rows %}
+                    <tr>
+                      <td>
+                        <strong style="color: var(--gold-bright);">{{ r.name }}</strong>
+                        <div style="font-size: 0.76rem; color: var(--stone-muted);">{{ r.category }} &middot; {{ r.photo_count }} ref photo(s)</div>
+                        {% if r.error %}
+                          <div style="font-size: 0.74rem; color: #f6c2be; margin-top: 3px; max-width: 280px;">{{ r.error[:140] }}</div>
+                        {% endif %}
+                      </td>
+                      <td style="font-size: 0.8rem;">
+                        {{ r.provider|upper or '—' }} &middot; {{ r.input_mode }}
+                        {% if r.status == 'processing' %}
+                          <div style="color: var(--gold-bright);">{{ r.progress }}%</div>
+                        {% endif %}
+                      </td>
+                      <td style="font-size: 0.78rem;">
+                        <code>{{ r.task_id or '—' }}</code>
+                        {% if r.vertex_count %}
+                          <div style="color: var(--ivory-soft);">{{ r.vertex_count }}v / {{ r.face_count }}f ({{ r.model_format }})</div>
+                        {% endif %}
+                      </td>
+                      <td style="font-size: 0.78rem; color: var(--stone-muted);">{{ r.updated_at or r.created_at or '—' }}</td>
+                      <td>
+                        <div class="admin-action-cluster">
+                          {% if r.has_model_file %}
+                            <button
+                              type="button"
+                              class="btn-tool"
+                              style="padding: 5px 9px; font-size: 0.74rem;"
+                              data-open-gen-preview="{{ url_for('admin.ai3d_preview_file', artifact_id=r.artifact_id) }}"
+                              data-preview-title="{{ r.name }} — 3D Preview"
+                            >Preview</button>
+                          {% endif %}
+
+                          {% if bkey in ['completed', 'draft'] and r.has_model_file %}
+                            <form method="post" action="{{ url_for('admin.ai3d_approve_and_publish', artifact_id=r.artifact_id) }}" style="margin: 0;">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                              <input type="hidden" name="return_to" value="generator">
+                              <button type="submit" class="btn-primary" style="padding: 5px 9px; font-size: 0.74rem;">Approve &amp; Publish</button>
+                            </form>
+                          {% endif %}
+
+                          {% if bkey in ['completed', 'failed', 'draft', 'published'] and r.photo_count > 0 %}
+                            <form method="post" action="{{ url_for('admin.ai3d_generate', artifact_id=r.artifact_id) }}" style="margin: 0;">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                              <input type="hidden" name="return_to" value="generator">
+                              <input type="hidden" name="ai_provider" value="{{ default_provider }}">
+                              <button type="submit" class="btn-tool" style="padding: 5px 9px; font-size: 0.74rem;">Regenerate</button>
+                            </form>
+                          {% endif %}
+
+                          {% if bkey in ['failed', 'draft'] %}
+                            <form method="post" action="{{ url_for('admin.ai3d_delete', artifact_id=r.artifact_id) }}" data-confirm="Delete this draft/failed model? Original photographs will remain safe." style="margin: 0;">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                              <input type="hidden" name="return_to" value="generator">
+                              <button type="submit" class="btn-danger" style="padding: 5px 9px; font-size: 0.74rem;">Delete</button>
+                            </form>
+                          {% endif %}
+
+                          {% if bkey == 'published' %}
+                            <a href="{{ url_for('public.artifact_detail', slug=r.slug) }}" class="btn-secondary" style="padding: 5px 9px; font-size: 0.74rem;">View Live</a>
+                          {% endif %}
+
+                          <a href="{{ url_for('admin.edit_artifact', artifact_id=r.artifact_id) }}#ai-3d-studio" class="btn-tool" style="padding: 5px 9px; font-size: 0.74rem;">Edit</a>
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+  </div>
+
+  <!-- Shared Modal for Quick 3D Preview inside Model Management -->
+  <div id="aigen-preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aigen-modal-title" aria-hidden="true">
+    <div class="modal-card" style="max-width: 880px;">
+      <div class="modal-head">
+        <h3 id="aigen-modal-title" style="margin: 0; font-size: 1.05rem;">3D Model Preview</h3>
+        <button type="button" class="btn-tool" data-close-gen-modal aria-label="Close 3D preview modal">Close &#10005;</button>
+      </div>
+      <div class="modal-body" style="padding: 0; text-align: left;">
+        <div class="viewer-shell">
+          <div class="viewer-stage" id="aigen-modal-stage" data-active-method="ai_glb" style="height: 460px;"></div>
+          <div class="viewer-toolbar">
+            <div class="toolbar-group">
+              <button type="button" class="btn-tool" data-action="reset-camera">{{ t('viewer.reset_camera') }}</button>
+              <button type="button" class="btn-tool active" data-action="toggle-rotate" data-glb-only>{{ t('viewer.auto_rotate') }}</button>
+              <button type="button" class="btn-tool" data-action="zoom-in" data-glb-only>{{ t('viewer.zoom_in') }}</button>
+              <button type="button" class="btn-tool" data-action="zoom-out" data-glb-only>{{ t('viewer.zoom_out') }}</button>
+              <button type="button" class="btn-tool" data-action="toggle-wireframe" data-glb-only>{{ t('viewer.wireframe') }}</button>
+              <button type="button" class="btn-tool" data-action="fullscreen">{{ t('viewer.fullscreen') }}</button>
+            </div>
+            <span class="engine-tag">Three.js Admin Preview</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script type="module" src="{{ url_for('static', filename='js/ai3d_generator.js', v=asset_version) }}"></script>
+{% endblock %}

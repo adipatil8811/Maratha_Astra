@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "_filter_bar.html" import render_filter_system %}
+
+{% block title %}{{ t('battles.title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}{{ t('battles.subtitle') }}{% endblock %}
+
+{% block content %}
+  <header class="exhibition-header">
+    <div class="container">
+      <span class="eyebrow">{{ t('battles.eyebrow') }}</span>
+      <h1>{{ t('battles.title') }}</h1>
+      <p class="subtitle">
+        {{ t('battles.subtitle') }}
+      </p>
+      <div class="gold-divider"></div>
+
+      <div style="margin-top: 14px;">
+        <button
+          type="button"
+          class="btn-tool btn-disclosure"
+          data-disclosure-toggle="battles-accuracy-note"
+          data-label-open="{{ t('battles.accuracy_label')|replace(':', '') }}"
+          data-label-close="{{ t('common.close_details') }}"
+          aria-expanded="false"
+          aria-controls="battles-accuracy-note"
+        >{{ t('battles.accuracy_label')|replace(':', '') }}</button>
+      </div>
+      <div id="battles-accuracy-note" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+        <div class="disclosure-panel-inner">
+          <div class="provenance-note" style="margin-top: 14px;">
+            <strong style="color: var(--gold-bright);">{{ t('battles.accuracy_label') }}</strong>
+            {{ t('battles.accuracy_body') }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="container container-narrow">
+    {% set type_pills = [
+      {'label': t('battles.all_campaigns'), 'href': url_for('public.battles_index', period=selected_period or None, q=search_q or None), 'active': not selected_type}
+    ] %}
+    {% for ct in campaign_types %}
+      {% set _ = type_pills.append({
+        'label': t_val(ct),
+        'href': url_for('public.battles_index', type=None if selected_type == ct else ct, period=selected_period or None, q=search_q or None),
+        'active': selected_type == ct
+      }) %}
+    {% endfor %}
+
+    {% set period_pills = [
+      {'label': t('warriors.all_eras'), 'href': url_for('public.battles_index', type=selected_type or None, q=search_q or None), 'active': not selected_period}
+    ] %}
+    {% set selected_period_name = namespace(val='') %}
+    {% for p in periods %}
+      {% if selected_period == p.slug %}
+        {% set selected_period_name.val = loc(p, 'name') %}
+      {% endif %}
+      {% set _ = period_pills.append({
+        'label': loc(p, 'name') ~ ' (' ~ loc(p, 'date_range') ~ ')',
+        'href': url_for('public.battles_index', period=None if selected_period == p.slug else p.slug, type=selected_type or None, q=search_q or None),
+        'active': selected_period == p.slug
+      }) %}
+    {% endfor %}
+
+    {% set active_filters = [] %}
+    {% if selected_type %}
+      {% set _ = active_filters.append({
+        'label': t('filter.campaign_prefix') ~ ': ' ~ t_val(selected_type),
+        'clear_href': url_for('public.battles_index', period=selected_period or None, q=search_q or None)
+      }) %}
+    {% endif %}
+    {% if selected_period %}
+      {% set _ = active_filters.append({
+        'label': t('filter.era_prefix') ~ ': ' ~ (selected_period_name.val or selected_period),
+        'clear_href': url_for('public.battles_index', type=selected_type or None, q=search_q or None)
+      }) %}
+    {% endif %}
+    {% if search_q %}
+      {% set _ = active_filters.append({
+        'label': t('filter.search_prefix') ~ ': "' ~ search_q ~ '"',
+        'clear_href': url_for('public.battles_index', type=selected_type or None, period=selected_period or None)
+      }) %}
+    {% endif %}
+
+    {{ render_filter_system(
+      panel_id='battles-filter-panel',
+      page_key='battles',
+      reset_url=url_for('public.battles_index'),
+      search_action=url_for('public.battles_index'),
+      search_q=search_q,
+      search_placeholder=t('battles.search_placeholder'),
+      search_aria_label=t('battles.search_placeholder'),
+      pill_groups=[
+        {'label': t('battles.group_types'), 'aria_label': t('battles.group_types'), 'pills': type_pills},
+        {'label': t('warriors.group_periods'), 'aria_label': t('warriors.group_periods'), 'pills': period_pills}
+      ],
+      hidden_params=[('type', selected_type), ('period', selected_period)],
+      active_filters=active_filters,
+      total_results=battles|length,
+      item_label=t('common.noun_battles')
+    ) }}
+
+    {% if not battles %}
+      <div class="exhibit-card" style="padding: 44px; text-align: center; margin: 28px 0 64px;">
+        <h2>{{ t('battles.empty_title') }}</h2>
+        <p style="color: var(--ivory-soft);">{{ t('battles.empty_desc') }}</p>
+        <a href="{{ url_for('public.battles_index') }}" class="btn-secondary">{{ t('filter.clear') }}</a>
+      </div>
+    {% else %}
+    <div class="artifact-grid battles-cards-grid" style="margin: 24px 0 70px;">
+      {% for b in battles %}
+        <article class="artifact-tile">
+          <div class="artifact-tile-media media-battle">
+            {% if b.image_path %}
+              <img src="{{ url_for('static', filename=b.image_path) }}" alt="{{ loc(b, 'name') }}" loading="lazy">
+            {% else %}
+              <div class="artifact-tile-placeholder">{{ b.date_display }}</div>
+            {% endif %}
+          </div>
+          <div class="artifact-tile-body artifact-tile-body--minimal">
+            <span class="card-kicker">{{ b.date_display }}</span>
+            <h3>{{ loc(b, 'name') }}</h3>
+            <div class="card-actions card-actions--single">
+              <a href="{{ url_for('public.battle_detail', slug=b.slug) }}" class="btn-secondary">{{ t('common.read_more') }}</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+{% endblock %}

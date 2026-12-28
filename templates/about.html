@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('about.title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}Learn MARATHA ASTRA's historical verification tiers, visual provenance policy, and archival sourcing standards for 3D artifacts and portraits.{% endblock %}
+
+{% block content %}
+  <header class="exhibition-header">
+    <div class="container">
+      <span class="eyebrow">{{ t('about.eyebrow') }}</span>
+      <h1>{{ t('about.title') }}</h1>
+      <p class="subtitle">
+        {{ t('about.subtitle') }}
+      </p>
+      <div class="gold-divider"></div>
+    </div>
+  </header>
+
+  <section class="container container-narrow" style="padding: 36px 24px 68px;">
+    <div class="warrior-dossier-stack">
+      <div class="dossier-card">
+        <div class="dossier-accordion-head">
+          <h2>{{ t('about.policy_title') }}</h2>
+          <button
+            type="button"
+            class="btn-secondary btn-disclosure"
+            data-disclosure-toggle="about-policy-panel"
+            data-label-open="{{ t('common.learn_more') }}"
+            data-label-close="{{ t('common.close_details') }}"
+            aria-expanded="false"
+            aria-controls="about-policy-panel"
+          >{{ t('common.learn_more') }}</button>
+        </div>
+        <p style="color: var(--ivory-soft); margin: 10px 0 0;">
+          {{ t('about.policy_intro') }}
+        </p>
+        <div id="about-policy-panel" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+          <div class="disclosure-panel-inner">
+            <div class="disclosure-panel-body disclosure-panel-body--inline">
+              <ul style="color: var(--ivory-soft); line-height: 1.8; margin: 0;">
+                <li><strong style="color: var(--gold-bright);">{{ t('about.tier1_title') }}</strong> {{ t('about.tier1_desc') }}</li>
+                <li><strong style="color: var(--gold-bright);">{{ t('about.tier2_title') }}</strong> {{ t('about.tier2_desc') }}</li>
+                <li><strong style="color: var(--gold-bright);">{{ t('about.tier3_title') }}</strong> {{ t('about.tier3_desc') }}</li>
+                <li><strong style="color: var(--gold-bright);">{{ t('about.tier4_title') }}</strong> {{ t('about.tier4_desc') }}</li>
+              </ul>
+              <div class="disclosure-footer">
+                <button type="button" class="btn-tool" data-disclosure-close="about-policy-panel">{{ t('common.back_to_overview') }}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier-card">
+        <div class="dossier-accordion-head">
+          <h2>{{ t('about.imagery_title') }}</h2>
+          <button
+            type="button"
+            class="btn-secondary btn-disclosure"
+            data-disclosure-toggle="about-imagery-panel"
+            data-label-open="{{ t('common.learn_more') }}"
+            data-label-close="{{ t('common.close_details') }}"
+            aria-expanded="false"
+            aria-controls="about-imagery-panel"
+          >{{ t('common.learn_more') }}</button>
+        </div>
+        <p style="color: var(--ivory-soft); margin: 10px 0 0;">
+          {{ t('about.imagery_desc') }}
+        </p>
+        <div id="about-imagery-panel" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+          <div class="disclosure-panel-inner">
+            <div class="disclosure-panel-body disclosure-panel-body--inline">
+              <div class="photo-gallery">
+                {% for asset in media_assets[:6] %}
+                  {% if asset.file_path %}
+                    <figure class="photo-figure">
+                      <img src="{{ url_for('static', filename=asset.file_path) }}" alt="{{ asset.title }}" loading="lazy">
+                      <figcaption>
+                        <strong>{{ asset.title }}</strong><br>
+                        <span style="color: var(--gold-primary); font-size: 0.74rem;">{{ t_val(asset.authenticity_type) }}</span><br>
+                        <span style="color: var(--stone-muted);">{{ asset.attribution }}</span>
+                      </figcaption>
+                    </figure>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <div class="disclosure-footer">
+                <button type="button" class="btn-tool" data-disclosure-close="about-imagery-panel">{{ t('common.back_to_overview') }}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,770 @@
+/* ==========================================================================
+   Historical styling: old stone, fort photography and full-picture 3D cards.
+   Remove this file's <link> in base.html to return to the plain dark theme.
+   ========================================================================== */
+
+:root {
+  --saffron: #e0781f;
+  --aged-gold: #c99a45;
+}
+
+.site-nav {
+  border-bottom: 3px double var(--aged-gold);
+}
+
+.read-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 200;
+  background: linear-gradient(90deg, #6b1f14, var(--saffron), var(--gold-bright));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* ---------------- Fort backdrops ---------------- */
+
+.hero-section,
+.exhibition-header {
+  position: relative;
+  background:
+    radial-gradient(ellipse at center, rgba(20, 11, 4, 0.35), rgba(8, 5, 2, 0.93)),
+    linear-gradient(rgba(120, 72, 26, 0.45), rgba(40, 22, 8, 0.6)),
+    url("../images/forts/rajgad.jpg") center 40% / cover;
+  border-bottom: 3px double var(--aged-gold);
+}
+
+.hero-section.has-showcase {
+  min-height: min(760px, calc(100vh - 72px));
+  display: flex;
+  align-items: center;
+}
+
+.hero-section .hero-bg-emblem {
+  display: none;
+}
+
+.home-section {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgba(190, 130, 55, 0.2), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 63px, rgba(0, 0, 0, 0.35) 63px 65px),
+    linear-gradient(#21160d, #120c07);
+}
+
+.section-heading h2::after,
+.exhibition-header h1::after {
+  content: "❖";
+  display: block;
+  width: 220px;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  line-height: 1;
+  text-align: center;
+  text-shadow: none;
+  color: var(--saffron);
+  background:
+    linear-gradient(90deg, transparent, var(--aged-gold)) left center / 92px 1px no-repeat,
+    linear-gradient(270deg, transparent, var(--aged-gold)) right center / 92px 1px no-repeat;
+}
+
+.exhibition-header h1::after {
+  margin: 14px auto 0;
+}
+
+/* ---------------- Full-picture cards ---------------- */
+
+.artifact-tile {
+  position: relative;
+  height: 440px;
+  overflow: visible;
+  transform-style: preserve-3d;
+  border-radius: 6px;
+  background: #1a1109;
+}
+
+/* Gilded frame floating just above the picture */
+.artifact-tile::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border: 2px solid var(--aged-gold);
+  outline: 1px solid rgba(201, 154, 69, 0.5);
+  outline-offset: 3px;
+  transform: translateZ(22px);
+}
+
+.artifact-tile.tilt-on::after {
+  transform: translateZ(1px);
+}
+
+.artifact-tile .artifact-tile-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.artifact-tile .artifact-tile-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.45) contrast(1.08);
+  transition: filter 0.4s ease, transform 0.45s ease;
+}
+
+.artifact-tile:hover .artifact-tile-media img,
+.artifact-tile:focus-within .artifact-tile-media img {
+  filter: none;
+}
+
+.artifact-tile .artifact-tile-media.media-portrait img {
+  object-position: center top;
+}
+
+.artifact-tile .artifact-tile-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 70px 20px 22px;
+  text-align: center;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(transparent, rgba(14, 8, 3, 0.88) 45%, #0e0803);
+  transform: translateZ(45px);
+}
+
+.artifact-tile .card-actions {
+  justify-content: center;
+}
+
+/* Weapons: background removed, so the object itself can rise out of the card */
+.artifact-tile .artifact-tile-media.media-cutout {
+  overflow: visible;
+  transform-style: preserve-3d;
+  background:
+    radial-gradient(ellipse 55% 42% at 50% 36%, rgba(255, 214, 140, 0.55), transparent 70%),
+    radial-gradient(ellipse at 50% 40%, #6d4a26, #2a1a0c 62%, #140c05);
+}
+
+/* Stone niche behind the weapon */
+.media-cutout::before {
+  content: "";
+  position: absolute;
+  inset: 26px 30px 120px;
+  border: 1px solid rgba(235, 208, 122, 0.35);
+  border-radius: 999px 999px 0 0;
+  background: rgba(0, 0, 0, 0.14);
+  box-shadow: inset 0 0 34px rgba(0, 0, 0, 0.55);
+}
+
+.artifact-tile .artifact-tile-media img.cutout-img {
+  position: absolute;
+  left: 8%;
+  top: 34px;
+  width: 84%;
+  height: 270px;
+  object-fit: contain;
+  filter: drop-shadow(10px 14px 8px rgba(0, 0, 0, 0.6));
+  animation: relicFloat 5s ease-in-out infinite;
+}
+
+.artifact-tile:hover .artifact-tile-media img.cutout-img,
+.artifact-tile:focus-within .artifact-tile-media img.cutout-img {
+  transform: translateZ(75px) translateY(-14px) scale(1.14) rotate(5deg);
+  filter: drop-shadow(26px 34px 18px rgba(0, 0, 0, 0.65));
+}
+
+@keyframes relicFloat {
+  50% { margin-top: -8px; }
+}
+
+.photo-figure img {
+  filter: sepia(0.45);
+  transition: filter 0.4s ease, scale 0.4s ease;
+}
+
+.photo-figure:hover img {
+  filter: none;
+}
+
+/* ---------------- Ease of use ---------------- */
+
+.artifact-tile:focus-within {
+  translate: 0 -8px;
+  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.65), 0 0 0 2px var(--saffron);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 3px;
+}
+
+.to-top {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 150;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--aged-gold);
+  background: #6b1f14;
+  color: #f7e9c4;
+  font-size: 1.3rem;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #3d100a, 0 12px 20px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.25s ease, translate 0.2s ease, visibility 0.25s;
+}
+
+.to-top:hover {
+  translate: 0 -4px;
+}
+
+.to-top:not(.is-shown) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artifact-tile .artifact-tile-media img.cutout-img {
+    animation: none;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Inner pages
+   ========================================================================== */
+
+/* A different fort behind each page title */
+.page-public-warriors_index .exhibition-header { background-image: radial-gradient(ellipse at center, rgba(20, 11, 4, 0.4), rgba(8, 5, 2, 0.93)), url("../images/forts/pratapgad.jpg"); }
+.page-public-battles_index .exhibition-header,
+.page-public-timeline_page .exhibition-header { background-image: radial-gradient(ellipse at center, rgba(20, 11, 4, 0.4), rgba(8, 5, 2, 0.93)), url("../images/forts/torna.jpg"); }
+.page-public-naval_history .exhibition-header { background-image: radial-gradient(ellipse at center, rgba(20, 11, 4, 0.3), rgba(8, 5, 2, 0.9)), url("../images/forts/sindhudurg.jpg"); }
+.page-public-models_exhibition .exhibition-header,
+.page-public-artifacts_index .exhibition-header { background-image: radial-gradient(ellipse at center, rgba(20, 11, 4, 0.4), rgba(8, 5, 2, 0.93)), url("../images/forts/panhala.jpg"); }
+.page-public-maratha_empire .exhibition-header,
+.page-public-about_museum .exhibition-header { background-image: radial-gradient(ellipse at center, rgba(20, 11, 4, 0.4), rgba(8, 5, 2, 0.93)), url("../images/forts/raigad.jpg"); }
+
+.exhibition-header {
+  padding-top: 84px;
+  padding-bottom: 66px;
+}
+
+/* ---------------- Detail page banner ---------------- */
+
+.detail-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 360px;
+  border-bottom: 3px double var(--aged-gold);
+}
+
+.detail-backdrop {
+  position: absolute;
+  inset: -20px;
+  z-index: -2;
+  width: calc(100% + 40px);
+  height: calc(100% + 40px);
+  object-fit: cover;
+  filter: sepia(0.75) brightness(0.55) blur(3px);
+  translate: calc(var(--px, 0) * -24px) calc(var(--py, 0) * -18px);
+}
+
+.detail-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(10, 6, 2, 0.9), rgba(10, 6, 2, 0.55)), linear-gradient(transparent 60%, #0d0905);
+}
+
+.detail-hero h1 {
+  font-size: clamp(2.2rem, 4.4vw, 3.5rem) !important;
+  text-shadow: 0 1px 0 #b89533, 0 2px 0 #8f7224, 0 3px 0 #66511a, 0 4px 0 #473811, 0 12px 22px #000;
+  animation: titleIn 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Weapon rising beside its title */
+.detail-relic {
+  position: absolute;
+  right: max(24px, calc(50% - 500px));
+  top: 24px;
+  width: 200px;
+  height: 195px;
+  perspective: 700px;
+}
+
+.detail-relic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(16px 20px 14px rgba(0, 0, 0, 0.75));
+  transform: rotateY(calc(var(--px, 0) * 60deg)) rotateX(calc(var(--py, 0) * -30deg));
+  transition: transform 0.2s ease-out;
+  animation: relicFloat 5s ease-in-out infinite;
+}
+
+@media (min-width: 861px) {
+  .detail-hero:has(.detail-relic) .breadcrumb,
+  .detail-hero:has(.detail-relic) h1,
+  .detail-hero:has(.detail-relic) .exhibit-subtitle {
+    max-width: 700px;
+  }
+}
+
+@media (max-width: 860px) {
+  .detail-relic {
+    position: static;
+    margin: 20px auto 0;
+  }
+}
+
+/* ---------------- Gilded pictures and panels ---------------- */
+
+.detail-viewer-box,
+.warrior-portrait-frame,
+.photo-figure {
+  border: 3px solid var(--aged-gold) !important;
+  outline: 1px solid rgba(201, 154, 69, 0.55);
+  outline-offset: 5px;
+  box-shadow: 0 30px 50px rgba(0, 0, 0, 0.65) !important;
+}
+
+.media-fort-hero,
+.media-historical-hero,
+.warrior-portrait-frame {
+  overflow: hidden;
+}
+
+.media-fort-hero img,
+.media-historical-hero img,
+.warrior-portrait-frame img {
+  filter: sepia(0.4) contrast(1.05);
+  transition: filter 0.5s ease, scale 0.8s ease;
+}
+
+.media-fort-hero:hover img,
+.media-historical-hero:hover img,
+.warrior-portrait-frame:hover img {
+  filter: none;
+  scale: 1.09;
+}
+
+.essay-panel,
+.spec-panel,
+.dossier-card,
+.council-tile,
+.timeline-node,
+.historiography-box,
+.exhibit-card {
+  border: 1px solid rgba(201, 154, 69, 0.45) !important;
+  background: linear-gradient(160deg, rgba(62, 42, 22, 0.92), rgba(22, 14, 8, 0.96));
+}
+
+.essay-panel h2::before,
+.spec-panel h2::before,
+.spec-panel h3::before,
+.dossier-card h2::before {
+  content: "❖ ";
+  color: var(--saffron);
+  font-size: 0.7em;
+}
+
+/* Large pictures inside story cards */
+.exhibit-card img {
+  transition: scale 0.6s ease, filter 0.5s ease;
+  filter: sepia(0.35);
+}
+
+.exhibit-card:hover img {
+  scale: 1.05;
+  filter: none;
+}
+
+/* Timeline medallions turn when their entry is hovered */
+.timeline-node::before {
+  transition: transform 0.6s ease, box-shadow 0.3s ease;
+}
+
+.timeline-node:hover::before {
+  transform: rotateY(360deg) scale(1.7);
+  box-shadow: 0 0 16px var(--saffron);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-hero h1,
+  .detail-relic img {
+    animation: none;
+  }
+
+  .media-fort-hero:hover img,
+  .media-historical-hero:hover img,
+  .warrior-portrait-frame:hover img,
+  .exhibit-card:hover img {
+    scale: none;
+  }
+}
+
+/* One full-width photo behind each title, never tiled */
+body[class^="page-public-"] .exhibition-header {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* ---------------- Empire & Heritage: four cards in a row ---------------- */
+
+:is(.page-public-maratha_empire, .page-public-naval_history, .page-public-administration_culture) .container-narrow {
+  max-width: 1280px;
+}
+
+:is(.page-public-maratha_empire, .page-public-naval_history, .page-public-administration_culture)
+  :is(.topic-stack, .documents-grid, .artifact-grid, .timeline-spine) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  align-items: start;
+  gap: 20px;
+}
+
+:is(.topic-stack, .documents-grid) > .exhibit-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+:is(.topic-stack, .documents-grid) .exhibit-body {
+  flex: 1;
+  padding: 16px;
+}
+
+:is(.topic-stack, .documents-grid) :is(.topic-hero-media, .media-document) {
+  height: 180px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:is(.topic-stack, .documents-grid) :is(.topic-hero-media, .media-document) img {
+  width: 100%;
+  height: 100%;
+}
+
+.topic-stack .topic-hero-media img {
+  object-fit: cover;
+}
+
+:is(.topic-stack, .documents-grid) :is(.exhibit-title, h3) {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+:is(.topic-stack, .documents-grid) .exhibit-subtitle {
+  font-size: 0.95rem;
+}
+
+:is(.topic-stack, .documents-grid) .origin-badge {
+  font-size: 0.64rem;
+}
+
+/* An opened card takes the whole row so long text is easy to read */
+:is(.topic-stack, .documents-grid) > .exhibit-card:has(.disclosure-panel.is-open) {
+  grid-column: 1 / -1;
+}
+
+:is(.topic-stack, .documents-grid) > .exhibit-card:has(.disclosure-panel.is-open) :is(.topic-hero-media, .media-document) {
+  height: 320px;
+}
+
+.documents-grid .media-document img {
+  object-fit: contain;
+}
+
+/* Historical eras as cards instead of a vertical line */
+.page-public-maratha_empire .timeline-spine {
+  border: 0;
+  padding: 16px 0;
+  margin: 0;
+}
+
+.page-public-maratha_empire .timeline-spine::before,
+.page-public-maratha_empire .timeline-node::before {
+  display: none;
+}
+
+.page-public-maratha_empire .timeline-node {
+  height: 100%;
+  margin: 0;
+}
+
+.page-public-maratha_empire .timeline-node p {
+  font-size: 1rem !important;
+}
+
+@media (max-width: 1100px) {
+  :is(.page-public-maratha_empire, .page-public-naval_history, .page-public-administration_culture)
+    :is(.topic-stack, .documents-grid, .artifact-grid, .timeline-spine) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  :is(.page-public-maratha_empire, .page-public-naval_history, .page-public-administration_culture)
+    :is(.topic-stack, .documents-grid, .artifact-grid, .timeline-spine) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Empire and Heritage card presentation */
+.page-public-maratha_empire .empire-rulers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 18px 0 8px;
+}
+.page-public-maratha_empire .empire-ruler-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 142px;
+  padding: 20px;
+  color: var(--ivory-text);
+  text-decoration: none;
+  background: linear-gradient(145deg, rgba(35, 27, 18, .96), rgba(15, 13, 10, .98));
+  border: 1px solid rgba(184, 136, 82, .28);
+  transition: border-color .2s ease, transform .2s ease, background .2s ease;
+}
+.page-public-maratha_empire .empire-ruler-card:hover,
+.page-public-maratha_empire .empire-ruler-card:focus-visible {
+  border-color: var(--gold-primary);
+  transform: translateY(-3px);
+  background: rgba(48, 35, 20, .98);
+}
+.page-public-maratha_empire .empire-ruler-card h3 {
+  margin: 12px 0 18px;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+}
+.page-public-maratha_empire .ruler-card-link {
+  color: var(--gold-primary);
+  font-size: .78rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.page-public-administration_culture .dossier-card {
+  border: 1px solid rgba(184, 136, 82, .28);
+  background: rgba(20, 17, 13, .9);
+  padding: clamp(18px, 3vw, 30px);
+}
+.page-public-administration_culture .council-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.page-public-administration_culture .council-tile {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(184, 136, 82, .22);
+  background: rgba(8, 8, 7, .55);
+}
+@media (max-width: 1100px) {
+  .page-public-maratha_empire .empire-rulers-grid,
+  .page-public-administration_culture .council-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .page-public-maratha_empire .empire-rulers-grid,
+  .page-public-administration_culture .council-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Warrior portraits: equal frames with flexible copy for both scripts. */
+.page-public-warriors_index .warriors-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 22px;
+}
+
+.page-public-warriors_index .warrior-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  background: linear-gradient(160deg, #211a11, #100e0b 72%);
+  transition: border-color .24s ease, box-shadow .24s ease, transform .24s ease;
+}
+
+.page-public-warriors_index .warrior-card::before {
+  display: none;
+}
+
+.page-public-warriors_index .warrior-card:hover,
+.page-public-warriors_index .warrior-card:focus-within {
+  border-color: var(--gold-bright);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .46), 0 0 22px rgba(212, 175, 55, .12);
+  transform: translateY(-4px);
+}
+
+.page-public-warriors_index .warrior-card-portrait {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-gold);
+  background: #15110c;
+}
+
+.page-public-warriors_index .warrior-card-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  filter: sepia(.34) contrast(1.06);
+}
+
+.artifact-tile .artifact-tile-media.media-portrait img.warrior-portrait--left,
+.page-public-warriors_index .warrior-card-portrait img.warrior-portrait--left {
+  object-position: 26% 24%;
+}
+
+.artifact-tile .artifact-tile-media.media-portrait img.warrior-portrait--right,
+.page-public-warriors_index .warrior-card-portrait img.warrior-portrait--right {
+  object-position: 72% 20%;
+}
+
+.artifact-tile .artifact-tile-media.media-portrait img.warrior-portrait--mid,
+.page-public-warriors_index .warrior-card-portrait img.warrior-portrait--mid {
+  object-position: 42% 55%;
+}
+
+.artifact-tile .artifact-tile-media.media-portrait img.warrior-portrait--hambirrao,
+.page-public-warriors_index .warrior-card-portrait img.warrior-portrait--hambirrao {
+  object-position: center 14%;
+  scale: 1.12;
+  transform-origin: center 22%;
+}
+
+.page-public-warriors_index .warrior-card-body {
+  position: static;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 18px 18px 20px;
+  text-align: center;
+  background: none;
+  transform: none;
+}
+
+.page-public-warriors_index .warrior-card-body .card-kicker {
+  min-height: 1.4em;
+  line-height: 1.4;
+}
+
+.page-public-warriors_index .warrior-card-body h3 {
+  min-height: 2.8em;
+  margin: 8px 0 10px;
+  font-size: clamp(1rem, 1.2vw, 1.22rem);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.page-public-warriors_index .warrior-card-body p {
+  margin: 0 0 14px;
+  color: var(--ivory-soft);
+  font-family: var(--font-editorial);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.page-public-warriors_index .warrior-card-body .warrior-card-intro {
+  display: -webkit-box;
+  flex: 0 0 auto;
+  min-height: 3.1em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.page-public-warriors_index .warrior-card-body .card-actions {
+  margin-top: auto;
+}
+
+.page-public-warriors_index .warrior-card-body .btn-secondary {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 1100px) {
+  .page-public-warriors_index .warriors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .page-public-warriors_index .warriors-grid { grid-template-columns: minmax(0, 1fr); }
+  .page-public-warriors_index .warrior-card { max-width: 440px; width: 100%; margin-inline: auto; }
+}
+
+/* Devanagari copy needs room to wrap without changing the shared museum identity. */
+html[lang="mr"] {
+  line-height: 1.75;
+}
+
+html[lang="mr"] .nav-links a,
+html[lang="mr"] .brand-text span,
+html[lang="mr"] .lang-btn {
+  letter-spacing: 0;
+}
+
+html[lang="mr"] .relic span {
+  width: min(100%, 10ch);
+  min-height: 2.8em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.35;
+  font-family: 'Noto Sans Devanagari', var(--font-ui), sans-serif;
+  font-size: .76rem;
+}
+
+html[lang="mr"] .hero-copy,
+html[lang="mr"] .hero-copy h1,
+html[lang="mr"] .hero-copy p,
+html[lang="mr"] .hero-actions,
+html[lang="mr"] .exhibition-header .subtitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  html[lang="mr"] .hero-section.has-showcase .hero-content { gap: 26px; }
+  html[lang="mr"] .relic-ring { height: 390px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-public-warriors_index .warrior-card,
+  .page-public-warriors_index .warrior-card-portrait img { transition: none; }
+  .page-public-warriors_index .warrior-card:hover,
+  .page-public-warriors_index .warrior-card:focus-within { transform: none; }
+}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "_filter_bar.html" import render_filter_system %}
+
+{% block title %}{{ t('warriors.title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}{{ t('warriors.subtitle') }}{% endblock %}
+
+{% block content %}
+  <header class="exhibition-header">
+    <div class="container">
+      <span class="eyebrow">{{ t('warriors.eyebrow') }}</span>
+      <h1>{{ t('warriors.title') }}</h1>
+      <p class="subtitle">
+        {{ t('warriors.subtitle') }}
+      </p>
+      <div class="gold-divider"></div>
+
+      <div class="provenance-note">
+        <strong style="color: var(--gold-bright);">{{ t('warriors.provenance_label') }}</strong>
+        {{ t('warriors.provenance_body') }}
+      </div>
+    </div>
+  </header>
+
+  <section class="container">
+    {% set role_pills = [
+      {'label': t('warriors.all_roles'), 'href': url_for('public.warriors_index', period=selected_period or None, q=search_q or None), 'active': not selected_role}
+    ] %}
+    {% for role in role_choices %}
+      {% set _ = role_pills.append({
+        'label': t_val(role),
+        'href': url_for('public.warriors_index', role=None if selected_role == role else role, period=selected_period or None, q=search_q or None),
+        'active': selected_role == role
+      }) %}
+    {% endfor %}
+
+    {% set period_pills = [
+      {'label': t('warriors.all_eras'), 'href': url_for('public.warriors_index', role=selected_role or None, q=search_q or None), 'active': not selected_period}
+    ] %}
+    {% set selected_period_name = namespace(val='') %}
+    {% for p in periods %}
+      {% if selected_period == p.slug %}
+        {% set selected_period_name.val = loc(p, 'name') %}
+      {% endif %}
+      {% set _ = period_pills.append({
+        'label': loc(p, 'name') ~ ' (' ~ loc(p, 'date_range') ~ ')',
+        'href': url_for('public.warriors_index', period=None if selected_period == p.slug else p.slug, role=selected_role or None, q=search_q or None),
+        'active': selected_period == p.slug
+      }) %}
+    {% endfor %}
+
+    {% set active_filters = [] %}
+    {% if selected_role %}
+      {% set _ = active_filters.append({
+        'label': t('filter.role_prefix') ~ ': ' ~ t_val(selected_role),
+        'clear_href': url_for('public.warriors_index', period=selected_period or None, q=search_q or None)
+      }) %}
+    {% endif %}
+    {% if selected_period %}
+      {% set _ = active_filters.append({
+        'label': t('filter.era_prefix') ~ ': ' ~ (selected_period_name.val or selected_period),
+        'clear_href': url_for('public.warriors_index', role=selected_role or None, q=search_q or None)
+      }) %}
+    {% endif %}
+    {% if search_q %}
+      {% set _ = active_filters.append({
+        'label': t('filter.search_prefix') ~ ': "' ~ search_q ~ '"',
+        'clear_href': url_for('public.warriors_index', role=selected_role or None, period=selected_period or None)
+      }) %}
+    {% endif %}
+
+    {{ render_filter_system(
+      panel_id='warriors-filter-panel',
+      page_key='warriors',
+      reset_url=url_for('public.warriors_index'),
+      search_action=url_for('public.warriors_index'),
+      search_q=search_q,
+      search_placeholder=t('warriors.search_placeholder'),
+      search_aria_label=t('warriors.search_placeholder'),
+      pill_groups=[
+        {'label': t('warriors.group_roles'), 'aria_label': t('warriors.group_roles'), 'pills': role_pills},
+        {'label': t('warriors.group_periods'), 'aria_label': t('warriors.group_periods'), 'pills': period_pills}
+      ],
+      hidden_params=[('role', selected_role), ('period', selected_period)],
+      active_filters=active_filters,
+      total_results=warriors|length,
+      item_label=t('common.noun_personalities')
+    ) }}
+
+    {% if not warriors %}
+      <div class="exhibit-card" style="padding: 44px; text-align: center; margin: 28px 0 64px;">
+        <h2>{{ t('warriors.empty_title') }}</h2>
+        <p style="color: var(--ivory-soft);">{{ t('warriors.empty_desc') }}</p>
+        <a href="{{ url_for('public.warriors_index') }}" class="btn-secondary">{{ t('filter.clear') }}</a>
+      </div>
+    {% else %}
+      <div class="artifact-grid warriors-grid" style="margin: 24px 0 70px;">
+        {% for w in warriors %}
+          <article class="artifact-tile warrior-card">
+            <div class="artifact-tile-media media-portrait warrior-card-portrait">
+              <img
+                src="{{ url_for('static', filename=w.public_portrait_path) }}"
+                alt="{{ loc(w, 'name') }}"
+                {% if w.portrait_focus_class %}class="{{ w.portrait_focus_class }}"{% endif %}
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
+            <div class="artifact-tile-body artifact-tile-body--minimal warrior-card-body">
+              <span class="card-kicker">{{ t_val(w.role_category) }}</span>
+              <h3>{{ loc(w, 'name') }}</h3>
+              <p class="warrior-card-intro">{{ loc(w, 'introduction') or loc(w, 'historical_title') }}</p>
+              <div class="card-actions card-actions--single">
+                <a href="{{ url_for('public.warrior_detail', slug=w.slug) }}" class="btn-secondary">{{ t('common.view_details') }}</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

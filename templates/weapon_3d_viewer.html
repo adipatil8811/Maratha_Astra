@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ loc(artifact, 'name') }} — {{ t('nav.weapons_3d') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}Interactive 3D specimen viewer for {{ loc(artifact, 'name') }}: {{ loc(artifact, 'short_description') }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{% if artifact.primary_photo_path %}{{ canonical_origin }}{{ url_for('static', filename=artifact.primary_photo_path) }}{% else %}{{ canonical_origin }}{{ url_for('static', filename='images/branding/og-maratha-astra.jpg') }}{% endif %}{% endblock %}
+{% block og_image_meta %}{% if not artifact.primary_photo_path %}{{ super() }}{% endif %}{% endblock %}
+{% block og_image_alt %}{{ loc(artifact, 'name') }} 3D specimen — {{ t('brand.title') }}{% endblock %}
+
+{% block content %}
+  <section class="detail-hero">
+    {% if artifact.primary_photo_path %}
+      <img class="detail-backdrop" src="{{ url_for('static', filename=artifact.primary_photo_path) }}" alt="" aria-hidden="true">
+    {% endif %}
+    <div class="container container-narrow">
+      <div class="breadcrumb">
+        <a href="{{ url_for('public.home') }}">{{ t('artifact_detail.breadcrumb_home') }}</a> /
+        <a href="{{ url_for('public.artifacts_index') }}">{{ t('nav.artifact_catalogue') }}</a> /
+        <span>{{ loc(artifact, 'name') }}</span>
+      </div>
+
+      <div class="weapon-3d-solo-topbar">
+        <a href="{{ url_for('public.artifacts_index') }}" class="btn-secondary">{{ t('viewer.back_to_catalogue') }}</a>
+        <a href="{{ url_for('public.artifact_detail', slug=artifact.slug) }}" class="btn-tool">{{ t('viewer.open_full_dossier') }}</a>
+      </div>
+
+      <div class="exhibit-badges" style="margin-top: 14px;">
+        <span class="origin-badge {% if 'Maratha' in artifact.origin_classification %}is-maratha{% endif %}">
+          {{ t_val(artifact.origin_classification) }}
+        </span>
+        <span class="category-badge">{{ t_val(artifact.category) }}</span>
+      </div>
+
+      <h1 style="font-size: clamp(1.85rem, 3.4vw, 2.75rem); margin: 8px 0 6px; color: var(--gold-bright);">
+        {{ loc(artifact, 'name') }}
+      </h1>
+      {% set art_sub = loc(artifact, 'subtitle') %}
+      {% if art_sub %}
+        <p class="exhibit-subtitle" style="font-size: 1.18rem; margin-bottom: 18px;">{{ art_sub }}</p>
+      {% endif %}
+
+      <div class="detail-viewer-box" id="artifact-viewer" data-weapon-id="{{ artifact.id }}">
+        {% if artifact.active_render_method == 'none' %}
+          <div class="viewer-shell">
+            {% if artifact.primary_photo_path %}
+              <div class="media-weapon-detail">
+                <img src="{{ url_for('static', filename=artifact.primary_photo_path) }}" alt="{{ loc(artifact, 'name') }}">
+              </div>
+            {% endif %}
+            <div class="weapon-3d-missing-panel">
+              <p>{{ t('viewer.missing_model_msg') }}</p>
+            </div>
+            <div class="viewer-toolbar">
+              <span class="attribution-line">{{ artifact.primary_photo_attribution or t('modal.photo_title') }}</span>
+              <span class="engine-tag">{{ t('viewer.engine_pending') }}</span>
+            </div>
+          </div>
+        {% else %}
+          {% set eager_load = true %}
+          {% set show_photo_btn = true %}
+          {% include "_viewer_stage.html" %}
+        {% endif %}
+      </div>
+
+      <div class="weapon-3d-solo-meta essay-panel" style="margin-top: 20px;">
+        <p class="essay-text" style="margin: 0 0 16px;">{{ loc(artifact, 'short_description') }}</p>
+        <dl class="spec-list">
+          {% if artifact.era %}
+            <div class="spec-row">
+              <dt>{{ t('artifact_detail.spec_era') }}</dt>
+              <dd>{{ loc(artifact, 'era') }}</dd>
+            </div>
+          {% endif %}
+          {% if artifact.materials %}
+            <div class="spec-row">
+              <dt>{{ t('artifact_detail.spec_materials') }}</dt>
+              <dd>{{ loc(artifact, 'materials') }}</dd>
+            </div>
+          {% endif %}
+          {% if artifact.dimensions %}
+            <div class="spec-row">
+              <dt>{{ t('artifact_detail.spec_dimensions') }}</dt>
+              <dd>{{ loc(artifact, 'dimensions') }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+        <div class="attribution-line" style="margin-top: 14px;">
+          {{ artifact.model_attribution or t('brand.title') }}
+          {% if artifact.model_license %} &middot; {{ t('artifact_detail.license') }} {{ artifact.model_license }}{% endif %}
+          {% set model_url = artifact.model_source_url|safe_url %}
+          {% if model_url %}
+            &middot; <a href="{{ model_url }}" target="_blank" rel="noopener noreferrer">{{ t('common.archival_record') }}</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('empire.title') }} | {{ t('brand.title') }}{% endblock %}
+{% block meta_description %}Explore the Maratha Empire's maritime Aarmaar heritage and historical archival documents in a curated museum presentation.{% endblock %}
+
+{% block content %}
+  <header class="exhibition-header">
+    <div class="container">
+      <span class="eyebrow">{{ t('empire.eyebrow') }}</span>
+      <h1>{{ t('empire.title') }}</h1>
+      <p class="subtitle">
+        {{ t('empire.subtitle') }}
+      </p>
+      <div class="gold-divider"></div>
+    </div>
+  </header>
+
+  <section class="container container-narrow section-block museum-showcase-section">
+    <!-- Aarmaar -->
+    <div class="museum-section-group">
+      <div class="museum-section-header">
+        <span class="eyebrow">{{ t('empire.aarmaar_label') }}</span>
+        <h2>{{ t('empire.aarmaar_label') }}</h2>
+      </div>
+
+      <article class="museum-spotlight-card">
+        <div class="museum-spotlight-media">
+          <img src="{{ url_for('static', filename='images/heritage/maratha_navy_grab.jpg') }}" alt="{{ t('empire.naval_card_title') }}" loading="lazy">
+        </div>
+        <div class="museum-spotlight-body">
+          <h3 class="museum-spotlight-title">{{ t('empire.naval_card_title') }}</h3>
+          <p class="museum-spotlight-desc">
+            {{ t('empire.naval_card_desc') }}
+          </p>
+          <div class="museum-spotlight-actions">
+            <button
+              type="button"
+              class="btn-secondary btn-disclosure"
+              data-disclosure-toggle="empire-naval-panel"
+              data-label-open="{{ t('common.explore_more') }}"
+              data-label-close="{{ t('common.close_details') }}"
+              aria-expanded="false"
+              aria-controls="empire-naval-panel"
+            >{{ t('common.explore_more') }}</button>
+          </div>
+
+          <div id="empire-naval-panel" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+            <div class="disclosure-panel-inner">
+              <div class="disclosure-panel-body disclosure-panel-body--inline">
+                {% for nt in naval_topics %}
+                  <div class="museum-detail-entry">
+                    <h4>
+                      {% if nt.slug == 'kanhoji-angre-and-dastak-system' %}
+                        The Maritime Dastak System &amp; Armada Command
+                      {% else %}
+                        {{ loc(nt, 'title') }}
+                      {% endif %}
+                    </h4>
+                    <p>{{ loc(nt, 'summary') or loc(nt, 'content')[:240] }}</p>
+                  </div>
+                {% endfor %}
+                <div class="disclosure-footer" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                  <a href="{{ url_for('public.naval_history') }}" class="btn-primary">{{ t('empire.open_naval_gallery') }}</a>
+                  <a href="{{ url_for('public.timeline_page') }}" class="btn-secondary">{{ t('empire.open_timeline') }}</a>
+                  <button type="button" class="btn-tool" data-disclosure-close="empire-naval-panel">{{ t('common.back_to_overview') }}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- HERITAGE -->
+    <div class="museum-section-group">
+      <div class="museum-section-header">
+        <span class="eyebrow">{{ t('empire.heritage_label') }}</span>
+        <h2>{{ t('empire.heritage_label') }}</h2>
+      </div>
+
+      <article class="museum-spotlight-card">
+        <div class="museum-spotlight-media">
+          <img src="{{ url_for('static', filename='images/heritage/shivaji_rajmudra.jpg') }}" alt="{{ t('empire.heritage_card_title') }}" loading="lazy">
+        </div>
+        <div class="museum-spotlight-body">
+          <h3 class="museum-spotlight-title">{{ t('empire.heritage_card_title') }}</h3>
+          <p class="museum-spotlight-desc">
+            {{ t('empire.heritage_card_desc') }}
+          </p>
+          <div class="museum-spotlight-actions">
+            <button
+              type="button"
+              class="btn-secondary btn-disclosure"
+              data-disclosure-toggle="empire-heritage-panel"
+              data-label-open="{{ t('common.explore_more') }}"
+              data-label-close="{{ t('common.close_details') }}"
+              aria-expanded="false"
+              aria-controls="empire-heritage-panel"
+            >{{ t('common.explore_more') }}</button>
+          </div>
+
+          <div id="empire-heritage-panel" class="disclosure-panel" data-disclosure-panel aria-hidden="true">
+            <div class="disclosure-panel-inner">
+              <div class="disclosure-panel-body disclosure-panel-body--inline">
+                {% for doc in documents %}
+                  <div class="museum-detail-entry">
+                    <h4>
+                      {% if 'Rajmudra' in doc.title %}
+                        Rajmudra — Royal State Seal
+                      {% elif 'Modi-Script' in doc.title %}
+                        Modi-Script Archival Dispatch
+                      {% else %}
+                        {{ loc(doc, 'title') }}
+                      {% endif %}
+                    </h4>
+                    <p>{{ loc(doc, 'summary') }}</p>
+                  </div>
+                {% endfor %}
+                <div class="disclosure-footer" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                  <a href="{{ url_for('public.administration_culture') }}" class="btn-primary">{{ t('empire.open_docs_archive') }}</a>
+                  <button type="button" class="btn-tool" data-disclosure-close="empire-heritage-panel">{{ t('common.back_to_overview') }}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+{% endblock %}
