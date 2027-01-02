@@ -384,4 +384,4 @@ GitHub: [@adipatil8811](https://github.com/adipatil8811)
 
 ## 📜 Disclaimer
 
-Maratha Astra is an independent digital heritage and educational project. Historical content is presented for educational and preservation purposes. AI-generated 3D artifact models are approximate reconstructions and should not be treated as authenticated historical originals.
+Maratha Astra is an independent digital heritage and educational project. Historical content is presented for educational and preservation purposes. AI-generated 3D artifact models are approximate reconstructions and should not be treated as authenticated historical originals only.
